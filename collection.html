@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aquazure Goldies Collection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root { --peach:#F8D9C0; --ink:#1d1410; --orange:#F46A25; --cream:#FFF4EA; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--peach); color:var(--ink); font-family:'Bricolage Grotesque',system-ui,sans-serif; }
+  .top { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; padding:12px 28px; background:var(--cream); border-bottom:3px solid var(--ink); }
+  .nav { display:flex; gap:34px; }
+  .nav a { color:var(--ink); text-decoration:none; font-size:16px; font-weight:700; letter-spacing:.04em; padding:4px 0; border-bottom:3px solid transparent; }
+  .nav a:hover { border-bottom-color:rgba(244,106,37,.45); }
+  .nav a[aria-current="page"] { color:var(--orange); border-bottom-color:var(--orange); }
+  .nav a:focus-visible { outline:3px solid #1d3f9a; outline-offset:4px; border-radius:2px; }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:22px; color:var(--ink); text-decoration:none; justify-self:start; }
+  .brand img { width:44px; height:44px; margin:-6px 0; filter:drop-shadow(1px 2px 0 rgba(29,20,16,.35)); }
+  .brand:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+  .search { justify-self:end; width:100%; max-width:360px; display:flex; background:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
+  .search input { flex:1; border:0; padding:9px 12px; font:inherit; font-size:16px; background:transparent; }
+  .search input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+  .layout { display:grid; grid-template-columns:270px minmax(0,1fr); gap:28px; padding:24px 28px 80px; align-items:start; }
+  aside { position:sticky; top:84px; max-height:calc(100vh - 100px); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:0 10px 10px 0; }
+  .win { background:var(--cream); border:3px solid var(--ink); border-radius:10px; box-shadow:5px 5px 0 var(--ink); overflow:hidden; flex-shrink:0; }
+  .win-bar { display:flex; align-items:center; gap:8px; background:var(--orange); color:#fff; padding:6px 10px; border-bottom:3px solid var(--ink); font-weight:700; }
+  .win-bar .sel { font-weight:400; font-size:13px; opacity:.9; margin-left:auto; }
+  .win-bar .reset { all:unset; cursor:pointer; font-size:13px; text-decoration:underline; }
+  .win-bar .reset:focus-visible { outline:2px solid #fff; }
+  .win-body { padding:8px 12px 10px; }
+  .opt { display:flex; align-items:center; gap:8px; padding:3px 0; font-size:15px; cursor:pointer; }
+  .opt input { width:17px; height:17px; accent-color:var(--orange); margin:0; }
+  .opt .n { margin-left:auto; opacity:.6; font-size:13px; }
+  .opt.zero { opacity:.45; }
+  .price-row { display:flex; gap:8px; align-items:center; }
+  .price-row input { width:100%; padding:6px 8px; border:2px solid var(--ink); border-radius:6px; font:inherit; background:#fff; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin-bottom:18px; }
+  .bar .count { font-weight:700; font-size:20px; margin-right:auto; }
+  .bar label { font-size:14px; display:flex; gap:6px; align-items:center; }
+  .bar select { font:inherit; font-size:14px; padding:5px 8px; border:2px solid var(--ink); border-radius:6px; background:var(--cream); box-shadow:2px 2px 0 var(--ink); }
+  .grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px 8px; }
+  @media (max-width:900px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  @media (max-width:560px) { .grid { grid-template-columns:minmax(0,1fr); } }
+  .view { position:relative; }
+  .view canvas { display:block; width:100%; cursor:pointer; }
+  .view.cube canvas { aspect-ratio:3/4; }
+  .view.long canvas { aspect-ratio:13/5; }
+  .view.long { margin-bottom:0; }
+  .section { margin-bottom:30px; }
+  .section h2 { font-size:28px; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .section h2 span { font-size:15px; font-weight:400; opacity:.7; }
+  .cart { display:block; font:700 17px 'Bricolage Grotesque',system-ui,sans-serif; padding:11px 0; background:var(--orange); color:#fff;
+    border:3px solid var(--ink); border-radius:8px; box-shadow:4px 4px 0 var(--ink); cursor:pointer; position:relative; width:100%; }
+  .cart:hover { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink); }
+  .cart:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .cart:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; }
+  .cart.added { background:#2e9c6a; }
+  .cart:disabled { background:#9b918b; cursor:not-allowed; transform:none; box-shadow:4px 4px 0 var(--ink); }
+  .tip { position:fixed; z-index:20; display:none; pointer-events:none; background:var(--cream); border:2px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); padding:6px 10px; font-size:14px; white-space:nowrap; }
+  .tip b { display:block; }
+  dialog.card { padding:0; border:3px solid var(--ink); border-radius:12px; box-shadow:8px 8px 0 var(--ink); background:var(--cream); width:min(420px,92vw); color:var(--ink); }
+  dialog.card::backdrop { background:rgba(29,20,16,.35); }
+  .card .win-bar button { all:unset; cursor:pointer; margin-left:auto; padding:0 6px; font-size:18px; }
+  .card .win-bar button:focus-visible { outline:2px solid #fff; }
+  .card img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-bottom:3px solid var(--ink); }
+  .card .body { padding:14px 16px 16px; }
+  .card h3 { margin:0 0 4px; font-size:21px; }
+  .card .meta { margin:0; opacity:.8; }
+  .card .price { font-size:26px; font-weight:700; margin:10px 0 12px; }
+  .card .was { text-decoration:line-through; opacity:.55; font-size:17px; font-weight:400; margin-right:8px; }
+  .empty { padding:30px; text-align:center; }
+  /* visually hidden until focused, so keyboard users can still reach each fish */
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .sr:focus-within { position:static; width:auto; height:auto; clip:auto; display:flex; flex-wrap:wrap; gap:6px; margin-top:6px; }
+  .sr button { font:inherit; font-size:14px; padding:4px 8px; background:var(--cream); border:2px solid var(--ink); border-radius:6px; cursor:pointer; }
+  .grid-title { font-size:26px; margin:26px 0 10px; }
+  .resetall { font:inherit; font-size:14px; padding:5px 10px; background:var(--cream); border:2px solid var(--ink); border-radius:6px; box-shadow:2px 2px 0 var(--ink); cursor:pointer; }
+  .resetall:focus-visible { outline:3px solid #1d3f9a; outline-offset:2px; }
+  .hovercard { position:fixed; z-index:30; width:300px; display:none; background:var(--cream); border:3px solid var(--ink); border-radius:12px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; }
+  .hovercard .win-bar button { all:unset; cursor:pointer; margin-left:auto; padding:0 6px; font-size:18px; }
+  .hovercard .win-bar button:focus-visible { outline:2px solid #fff; }
+  .hovercard img { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; border-bottom:3px solid var(--ink); }
+  .hovercard .body { padding:10px 12px 12px; }
+  .hovercard h3 { margin:0 0 2px; font-size:18px; }
+  .hovercard .meta { margin:0; opacity:.8; font-size:14px; }
+  .hovercard .price { font-size:22px; font-weight:700; margin:6px 0 10px; }
+  .hovercard .was { text-decoration:line-through; opacity:.55; font-size:15px; font-weight:400; margin-right:6px; }
+  .hovercard .cart { padding:9px 0; font-size:16px; }
+  @media (max-width:900px){ .layout{ grid-template-columns:1fr; } aside{ position:static; max-height:none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="home.html"><img src="img/logo.png" alt="" width="44" height="44">Aquazure Goldies</a>
+  <nav class="nav" aria-label="Main">
+    <a href="home.html">HOME</a><a href="collection.html" aria-current="page">COLLECTIONS</a><a href="about.html">ABOUT</a><a href="guides.html">GUIDES</a>
+  </nav>
+  <div class="search"><input id="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></div>
+</header>
+<div class="layout">
+  <aside id="filters" aria-label="Filters"></aside>
+  <main>
+    <div class="bar">
+      <div class="count" id="count" aria-live="polite"></div>
+      <button class="resetall" id="resetAll" type="button" hidden>Back to the tanks</button>
+      <label>Sort <select id="sort">
+        <option value="featured">Featured first</option><option value="low">Price, low to high</option>
+        <option value="high">Price, high to low</option><option value="young">Youngest first</option></select></label>
+      <label>Floor <select id="floorSel"><option value="">Shop's pick</option><option value="sand">Sand</option><option value="gravel">Black gravel</option>
+        <option value="bare">Bare bottom</option><option value="gridWhite">Grid, white</option><option value="gridBlack">Grid, black</option></select></label>
+      <label>Back <select id="backSel"><option value="">Shop's pick</option><option value="none">Nothing</option><option value="blue">Blue</option>
+        <option value="gridWhite">Grid, white</option><option value="gridBlack">Grid, black</option></select></label>
+      <label>Glass <select id="glassSel"><option value="clear">Clear</option><option value="lowIron">Low iron</option></select></label>
+    </div>
+    <div id="results"></div>
+  </main>
+</div>
+<div class="tip" id="tip"></div>
+<div class="hovercard" id="hovercard" role="dialog" aria-label="Fish details"></div>
+<dialog class="card" id="card"></dialog>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+import { loadModels, Fish, personality } from './fishkit.js';
+await Promise.all(['700 60px "Bricolage Grotesque"', '400 60px "Bricolage Grotesque"'].map((f) => document.fonts.load(f).catch(() => {})));
+
+/* ---------------------------------------------------------------- data */
+// Every real listing will get its OWN Hunyuan model. For this mockup the 22 listings share the 4 models made so far.
+const GLB = { ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' };
+const modelFor = (breed, color, i) => breed === 'Ryukin' ? 'ryukin' : breed === 'Ranchu' ? (color === 'Calico' || i % 3 === 2 ? 'calico' : 'ranchu') : 'oranda';
+const PATTERN = { 'Red White': 'redwhite', Red: 'red', Panda: 'panda', Calico: 'calico', Lemonhead: 'lemon', Black: 'black', Orange: 'orange', 'Tiger Kirin': 'orange' };
+const FLOORS = ['sand', 'gravel', 'bare', 'gridWhite', 'gridBlack'], BACKS = ['none', 'blue', 'gridWhite', 'none'];
+// breed, type, colour, inches, gender, age (months), price, sale price, tags, sold
+const RAW = [
+  ['Ranchu', 'Lionchu', 'Red White', 2.5, 'Female', 13, 1600, 1300, 'sale'],
+  ['Ranchu', 'Ranchu', 'Red White', 3.5, 'Female', 13, 1600, 0, 'new,featured'],
+  ['Ranchu', 'Ranchu', 'Panda', 3.2, 'Male', 8, 2200, 0, 'new'],
+  ['Ranchu', 'Dragonscale', 'Calico', 4.2, 'Unknown', 18, 3800, 0, 'featured'],
+  ['Ranchu', 'Ranchu', 'Red', 2.2, 'Male', 5, 1200, 999, 'sale'],
+  ['Ranchu', 'Lionchu', 'Lemonhead', 4.6, 'Female', 26, 4500, 0, ''],
+  ['Ranchu', 'Ranchu', 'Tiger Kirin', 3.8, 'Female', 20, 2600, 0, 'new'],
+  ['Ranchu', 'Ranchu', 'Orange', 1.2, 'Unknown', 3, 650, 0, '', true],
+  ['Oranda', 'Oranda', 'Calico', 4.5, 'Male', 8, 3500, 2800, 'sale,featured'],
+  ['Oranda', 'Rosetail', 'Red White', 5.2, 'Female', 30, 4200, 0, 'featured'],
+  ['Oranda', 'Veiltail', 'Red', 3.6, 'Male', 12, 1900, 0, 'new'],
+  ['Oranda', 'Shogun', 'Orange', 4.8, 'Female', 22, 3200, 0, ''],
+  ['Oranda', 'Oranda', 'Black', 3.1, 'Male', 9, 1500, 0, '', true],
+  ['Oranda', 'Oranda', 'Panda', 6.3, 'Female', 40, 4800, 0, 'featured'],
+  ['Ryukin', 'Ryukin', 'Red', 4.1, 'Female', 24, 1800, 0, 'new'],
+  ['Ryukin', 'Ryukin', 'Calico', 3.3, 'Male', 10, 1400, 1100, 'sale'],
+  ['Ryukin', 'Ryukin', 'Red White', 2.8, 'Female', 7, 1200, 0, ''],
+  ['Ryukin', 'Ryukin', 'Lemonhead', 5.5, 'Male', 34, 2900, 0, 'featured'],
+  ['Telescope', 'Black Moor', 'Black', 3.4, 'Male', 11, 1300, 0, 'new'],
+  ['Telescope', 'Telescope', 'Panda', 2.9, 'Female', 9, 1500, 0, ''],
+  ['Telescope', 'Black Moor', 'Black', 4.4, 'Female', 28, 2100, 1700, 'sale'],
+  ['Telescope', 'Telescope', 'Calico', 3.7, 'Unknown', 15, 1900, 0, 'featured'],
+];
+const FISH = RAW.map(([breed, type, color, inches, gender, age, price, sale, tags, sold], i) => ({
+  id: i + 1, breed, type, color, inches, gender, age, price, sale: sale || 0, tags: tags ? tags.split(',') : [], sold: !!sold,
+  model: modelFor(breed, color, i), pattern: PATTERN[color], seed: 7 + i * 13, img: (i % 4) + 1,
+  floor: FLOORS[i % FLOORS.length], back: BACKS[i % BACKS.length],
+}));
+
+const peso = (n, dec = true) => '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
+const sizeCat = (i) => (i < 1.5 ? 'Baby' : i < 3 ? 'Small' : i < 4 ? 'Medium' : i < 5 ? 'Large' : i < 6 ? 'Jumbo' : 'Titan');
+const SIZE_LABEL = { Baby: 'Baby (1 inch)', Small: 'Small (2-3 inches)', Medium: 'Medium (3-4 inches)', Large: 'Large (4-5 inches)', Jumbo: 'Jumbo (5-6 inches)', Titan: 'Titan (6+ inches)' };
+const AGES = [['1-3 months', 1, 3], ['4-6 months', 4, 6], ['7-9 months', 7, 9], ['10-12 months', 10, 12], ['13-18 months', 13, 18],
+  ['19-24 months', 19, 24], ['2-2.5 yrs', 25, 30], ['2.5-3 yrs', 31, 36], ['3+ yrs', 37, 999]];
+const ageBucket = (m) => AGES.find(([, a, b]) => m >= a && m <= b)[0];
+const ageText = (m) => { const y = Math.floor(m / 12), mo = m % 12, p = [];
+  if (y) p.push(`${y} Year${y > 1 ? 's' : ''}`); if (mo) p.push(`${mo} Month${mo > 1 ? 's' : ''}`); return p.join(' & ') + ' Old'; };
+const titleOf = (f) => `${f.type.toUpperCase()} [${f.color}]`;
+const nowPrice = (f) => f.sale || f.price;
+
+/* ---------------------------------------------------------------- real fish models (shared code in fishkit.js) */
+await loadModels(GLB);
+
+/* ---------------------------------------------------------------- filters (same groups as the old shop) */
+const FILTERS = [
+  { key: 'avail', title: 'Availability', values: ['In stock', 'Sold out'], get: (f) => (f.sold ? 'Sold out' : 'In stock') },
+  { key: 'breed', title: 'Breed', values: ['Ranchu', 'Oranda', 'Ryukin', 'Telescope'], get: (f) => f.breed },
+  { key: 'type', title: 'Type', values: ['Ranchu', 'Lionchu', 'Dragonscale', 'Oranda', 'Rosetail', 'Veiltail', 'Shogun', 'Ryukin', 'Telescope', 'Black Moor'], get: (f) => f.type },
+  { key: 'color', title: 'Colour', values: [...new Set(FISH.map((f) => f.color))].sort(), get: (f) => f.color },
+  { key: 'size', title: 'Size', values: Object.keys(SIZE_LABEL), label: (v) => SIZE_LABEL[v], get: (f) => sizeCat(f.inches) },
+  { key: 'age', title: 'Age', values: AGES.map((a) => a[0]), get: (f) => ageBucket(f.age) },
+  { key: 'gender', title: 'Gender', values: ['Female', 'Male', 'Unknown'], get: (f) => f.gender },
+];
+const sel = Object.fromEntries(FILTERS.map((F) => [F.key, new Set()]));
+const price = { min: null, max: null };
+let query = '';
+
+const matches = (f, except) => {
+  for (const F of FILTERS) if (F.key !== except && sel[F.key].size && !sel[F.key].has(F.get(f))) return false;
+  const p = nowPrice(f);
+  if (price.min != null && p < price.min) return false;
+  if (price.max != null && p > price.max) return false;
+  if (query && !`${f.breed} ${f.type} ${f.color}`.toLowerCase().includes(query)) return false;
+  return true;
+};
+const anyFilter = () => FILTERS.some((F) => sel[F.key].size) || price.min != null || price.max != null || !!query;
+
+const aside = document.getElementById('filters');
+function buildFilters() {
+  const win = (title, key, body) => `<section class="win"><div class="win-bar"><span>${title}</span><span class="sel" data-sel="${key}"></span>
+      <button class="reset" type="button" data-reset="${key}">reset</button></div><div class="win-body">${body}</div></section>`;
+  let html = '';
+  for (const F of FILTERS) {
+    const opts = F.values.map((v) => `<label class="opt"><input type="checkbox" data-key="${F.key}" value="${v}"><span>${F.label ? F.label(v) : v}</span><span class="n" data-n="${F.key}|${v}"></span></label>`).join('');
+    html += win(F.title, F.key, opts);
+    if (F.key === 'avail') html += win('Price', 'price', `<div class="price-row"><input id="pmin" type="number" min="0" placeholder="Min ₱" aria-label="Minimum price"><span>to</span><input id="pmax" type="number" min="0" placeholder="Max ₱" aria-label="Maximum price"></div>`);
+  }
+  aside.innerHTML = html;
+  aside.addEventListener('change', (e) => { const t = e.target; if (!t.dataset.key) return; t.checked ? sel[t.dataset.key].add(t.value) : sel[t.dataset.key].delete(t.value); update(); });
+  aside.addEventListener('click', (e) => {
+    const k = e.target.dataset.reset; if (!k) return;
+    if (k === 'price') { price.min = price.max = null; document.getElementById('pmin').value = document.getElementById('pmax').value = ''; }
+    else { sel[k].clear(); aside.querySelectorAll(`input[data-key="${k}"]`).forEach((i) => (i.checked = false)); }
+    update();
+  });
+  const num = (id, key) => document.getElementById(id).addEventListener('input', (e) => { const v = parseFloat(e.target.value); price[key] = isNaN(v) ? null : v; update(); });
+  num('pmin', 'min'); num('pmax', 'max');
+}
+function refreshCounts() {
+  for (const F of FILTERS) {
+    for (const v of F.values) {
+      const n = FISH.filter((f) => matches(f, F.key) && F.get(f) === v).length;
+      const el = aside.querySelector(`[data-n="${F.key}|${v}"]`); el.textContent = n; el.parentElement.classList.toggle('zero', n === 0);
+    }
+    aside.querySelector(`[data-sel="${F.key}"]`).textContent = `${sel[F.key].size} selected`;
+  }
+}
+
+/* ---------------------------------------------------------------- 3D: shared assets */
+const PEACH = '#F8D9C0';
+const H = 1, WALL = 0.045, INZ = H - WALL, STAND = 0.6, WATER_TOP = 0.86, TILE = (2 * INZ) / 6;
+const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.25 : 1;
+const memo = (fn) => { const c = new Map(); return (...a) => { const k = a.join('|'); if (!c.has(k)) c.set(k, fn(...a)); return c.get(k); }; };
+const canvasOf = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const tex = (w, h, draw, srgb = true) => { const c = canvasOf(w, h); draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+
+const gridBase = memo((tile, line) => tex(256, 256, (g) => {
+  g.fillStyle = line; g.fillRect(0, 0, 256, 256);
+  g.fillStyle = tile; g.beginPath(); g.roundRect(9, 9, 238, 238, 26); g.fill();
+  const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, 'rgba(255,255,255,0.07)'); gr.addColorStop(1, 'rgba(0,0,0,0.05)');
+  g.fillStyle = gr; g.beginPath(); g.roundRect(9, 9, 238, 238, 26); g.fill();
+}));
+const gridMap = memo((tile, line, rx, ry) => { const t = gridBase(tile, line).clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry); t.needsUpdate = true; return t; });
+const GRID = { gridWhite: ['#d9dde0', '#141414'], gridBlack: ['#151515', '#eceeee'] };
+
+const WOOD_MAT = new THREE.MeshStandardMaterial({ roughness: 0.5, map: tex(1024, 512, (g, w, h) => {
+  const b = g.createLinearGradient(0, 0, 0, h); b.addColorStop(0, '#5b3622'); b.addColorStop(1, '#3f2415'); g.fillStyle = b; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 260; i++) {
+    const y0 = Math.random() * h, amp = 2 + Math.random() * 7, f = 0.004 + Math.random() * 0.01, ph = Math.random() * 6;
+    g.strokeStyle = Math.random() < 0.75 ? `rgba(22,10,4,${0.12 + Math.random() * 0.2})` : `rgba(170,110,65,${0.06 + Math.random() * 0.12})`;
+    g.lineWidth = 0.6 + Math.random() * 1.8; g.beginPath();
+    for (let x = 0; x <= w; x += 8) { const y = y0 + Math.sin(x * f + ph) * amp + Math.sin(x * f * 3.1) * amp * 0.25; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+  }
+}) });
+const SAND_MAT = new THREE.MeshStandardMaterial({ color: '#d6ccbd', roughness: 0.95, map: (() => { const t = tex(512, 512, (c) => {
+  c.fillStyle = '#e9e2d6'; c.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 26000; i++) { const v = 185 + Math.random() * 65 | 0; c.fillStyle = `rgb(${v},${v - 5},${v - 14})`; c.fillRect(Math.random() * 512, Math.random() * 512, 1.6, 1.6); } });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })() });
+const STONE_GEO = new THREE.IcosahedronGeometry(0.032, 0);
+const STONE_MAT = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0, envMapIntensity: 0.35, flatShading: true });
+const BLUE_MAP = tex(16, 512, (g) => { const gr = g.createLinearGradient(0, 0, 0, 512); gr.addColorStop(0, '#1f5fa8'); gr.addColorStop(1, '#79bde8'); g.fillStyle = gr; g.fillRect(0, 0, 16, 512); });
+const BACKDROP_MAT = new THREE.MeshBasicMaterial({ color: PEACH, toneMapped: false });
+// shadow drawn to each tank's own footprint (100px per unit, 0.25 units of falloff), so it fades out before the frame edge
+const SHADOW_PAD = 0.25;
+const shadowMat = memo((hx) => {
+  const ppu = 100, W = Math.round((2 * hx + 2 * SHADOW_PAD) * ppu), HT = Math.round((2 * H + 2 * SHADOW_PAD) * ppu), p = SHADOW_PAD * ppu;
+  return new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: tex(W, HT, (g) => {
+    g.filter = 'blur(9px)'; g.fillStyle = 'rgba(95,45,15,0.5)'; g.beginPath(); g.roundRect(p - 6, p - 2, W - 2 * p + 12, HT - 2 * p + 10, 12); g.fill();
+    g.filter = 'blur(3px)'; g.fillStyle = 'rgba(55,22,5,0.6)'; g.beginPath(); g.roundRect(p + 2, p + 2, W - 2 * p - 4, HT - 2 * p - 2, 4); g.fill();
+  }) });
+});
+
+// glass: shared by every tank, so the Glass switch changes them all at once
+const GLASS = { clear: { tint: '#78d3b3', dist: 0.45, sideDist: 0.9, edge: '#3fae8a', op: 0.9 }, lowIron: { tint: '#e6f6f2', dist: 6, sideDist: 3, edge: '#cdeee7', op: 0.75 } };
+const glassMat = (thickness) => new THREE.MeshPhysicalMaterial({ color: '#fff', metalness: 0, roughness: 0.02, transmission: 1, ior: 1.5, thickness, specularIntensity: 1, envMapIntensity: 0.35, depthWrite: false });
+const FACE_MAT = glassMat(0.05), SIDE_MAT = glassMat(0.5);
+const EDGE_MAT = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false });
+const SEAM_MAT = new THREE.MeshPhysicalMaterial({ color: '#d9e2df', roughness: 0.35, transmission: 0.6, thickness: 0.02, depthWrite: false });
+function setGlass(kind) { const g = GLASS[kind];
+  for (const [m, d] of [[FACE_MAT, g.dist], [SIDE_MAT, g.sideDist]]) { m.attenuationColor.set(g.tint); m.attenuationDistance = d; }
+  EDGE_MAT.color.set(g.edge); EDGE_MAT.opacity = g.op; }
+setGlass('clear');
+
+const WATER_SIDE = new THREE.MeshBasicMaterial({ color: '#cfeaf0', transparent: true, opacity: 0.05, depthWrite: false });
+const WATER_TOP_MAT = new THREE.MeshPhysicalMaterial({ color: '#dff3f6', transparent: true, opacity: 0.55, roughness: 0.02, envMapIntensity: 1.8, depthWrite: false, side: THREE.DoubleSide });
+const LINE_MAT = new THREE.MeshBasicMaterial({ color: '#fff', transparent: true, opacity: 0.75, depthWrite: false });
+const causticMat = (strength) => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { t: { value: 0 }, strength: { value: strength }, rep: { value: new THREE.Vector2(1.6, 1.6) } },
+  vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform float t; uniform float strength; uniform vec2 rep; varying vec2 vUv;
+    float caustic(vec2 uv){ vec2 p = mod(uv*6.28318, 6.28318) - 250.0; vec2 i = p; float c = 1.0; float inten = .005;
+      for (int n = 0; n < 5; n++) { float tt = t*(1.0 - (3.5/float(n+1)));
+        i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+        c += 1.0/length(vec2(p.x/(sin(i.x+tt)/inten), p.y/(cos(i.y+tt)/inten))); }
+      c /= 5.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0); }
+    void main(){ float c = caustic(vUv*rep);
+      float e = smoothstep(0., .05, vUv.x)*smoothstep(0., .08, vUv.y)*smoothstep(0., .05, 1.-vUv.x)*smoothstep(0., .08, 1.-vUv.y);
+      gl_FragColor = vec4(vec3(1., .99, .94)*c*strength*e, 1.); }`,
+});
+
+/* floors and backs, built once per tank width and reused */
+const sandH = (x, z) => -INZ + 0.16 + Math.sin(x * 3.1 + z * 1.3) * 0.015 + Math.sin(z * 4.7 - x) * 0.01 + (z + INZ) * 0.03;
+const gravH = (x, z) => -INZ + 0.12 + 0.03 * Math.sin(x * 2.4 + 1) * Math.cos(z * 1.7) + (z + INZ) * 0.025;
+const flatH = () => -INZ + 0.004;
+const floorAsset = memo((hx, kind) => {
+  const INX = hx - WALL, y0 = -INZ;
+  if (kind === 'sand') {
+    const g = new THREE.BoxGeometry(2 * INX, 0.16, 2 * INZ, Math.round(48 * hx), 1, 48); g.translate(0, y0 + 0.08, 0);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > y0 + 0.15) p.setY(i, sandH(p.getX(i), p.getZ(i)));
+    g.computeVertexNormals();
+    return { height: sandH, top: y0 + 0.2, make: () => new THREE.Mesh(g, SAND_MAT) };
+  }
+  if (kind === 'gravel') {
+    // a packed layer against every glass wall, a sparse bottom layer, and a dense top layer (the inside is never seen)
+    const spots = [], lx = INX - 0.025, lz = INZ - 0.025, jit = (a) => (Math.random() - 0.5) * a;
+    for (let y = y0 + 0.018; y < y0 + 0.2; y += 0.03) {
+      for (let x = -lx; x <= lx; x += 0.038) for (const z of [lz, -lz]) if (y <= gravH(x, z)) spots.push([x + jit(0.01), y + jit(0.01), z + jit(0.01)]);
+      for (let z = -lz; z <= lz; z += 0.038) for (const x of [lx, -lx]) if (y <= gravH(x, z)) spots.push([x + jit(0.01), y + jit(0.01), z + jit(0.01)]);
+    }
+    for (let x = -lx; x <= lx; x += 0.06) for (let z = -lz; z <= lz; z += 0.06) spots.push([x + jit(0.03), y0 + 0.02, z + jit(0.03)]);
+    for (let i = 0; i < 3800 * hx; i++) { const x = (Math.random() * 2 - 1) * lx, z = (Math.random() * 2 - 1) * lz; spots.push([x, gravH(x, z) - Math.random() * 0.05, z]); }
+    const N = spots.length, im = new THREE.InstancedBufferAttribute(new Float32Array(N * 16), 16), ic = new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), s = new THREE.Vector3(), v = new THREE.Vector3();
+    spots.forEach(([x, y, z], i) => {
+      e.set(Math.random() * 3, Math.random() * 3, Math.random() * 3); q.setFromEuler(e);
+      const k = 0.7 + Math.random() * 0.8; s.set(k, k * (0.6 + Math.random() * 0.4), k * (0.8 + Math.random() * 0.4));
+      m.compose(v.set(x, y, z), q, s); m.toArray(im.array, i * 16);
+      const l = 0.03 + Math.random() * 0.08; ic.setXYZ(i, l, l, l * 1.05);
+    });
+    return { height: gravH, top: y0 + 0.17, noCaustic: true, make: () => { const o = new THREE.InstancedMesh(STONE_GEO, STONE_MAT, N); o.instanceMatrix = im; o.instanceColor = ic; o.frustumCulled = false; return o; } };
+  }
+  if (kind === 'bare') return { height: flatH, top: y0 + 0.004, make: () => new THREE.Group() };
+  const nx = Math.round((2 * INX) / TILE), map = gridMap(...GRID[kind], nx, 6);
+  const g = new THREE.PlaneGeometry(2 * INX, 2 * INZ).rotateX(-Math.PI / 2).translate(0, y0 + 0.002, 0);
+  const mat = new THREE.MeshStandardMaterial({ map, roughness: 0.45 });
+  return { height: flatH, top: y0 + 0.006, soft: kind === 'gridBlack', make: () => new THREE.Mesh(g, mat) };
+});
+const backAsset = memo((hx, kind, sy = 1) => {
+  const INX = hx - WALL, z = -H - 0.003;
+  if (kind === 'none') return () => new THREE.Group();
+  if (kind === 'blue') { const g = new THREE.PlaneGeometry(2 * hx, 2 * H).translate(0, 0, z), mat = new THREE.MeshStandardMaterial({ map: BLUE_MAP, roughness: 0.6 }); return () => new THREE.Mesh(g, mat); }
+  const nx = Math.round((2 * INX) / TILE), mat = new THREE.MeshStandardMaterial({ map: gridMap(...GRID[kind], nx, 6 / sy), roughness: 0.6 });   // more rows when squashed = square tiles
+  const g = new THREE.PlaneGeometry(2 * INX, 6 * TILE).translate(0, -INZ + 3 * TILE, z);   // starts at the floor so the lines meet
+  return () => new THREE.Mesh(g, mat);
+});
+
+/* tank shell: glass, seams, edges, stand, shadow (geometry shared per width) */
+const shellGeo = memo((hx) => {
+  const INX = hx - WALL, rb = (x, y, z) => new RoundedBoxGeometry(x, y, z, 3, 0.012), e = 0.004;
+  const strip = (sx, sy, sz, x, y, z) => new THREE.BoxGeometry(sx, sy, sz).translate(x, y, z);
+  const cyl = (len) => new THREE.CylinderGeometry(0.022, 0.022, len, 6);
+  return {
+    panels: [[rb(2 * hx, 2 * H, WALL), [0, 0, H - WALL / 2], FACE_MAT], [rb(2 * hx, 2 * H, WALL), [0, 0, -H + WALL / 2], FACE_MAT],
+      [rb(WALL, 2 * H, 2 * H - 2 * WALL), [hx - WALL / 2, 0, 0], SIDE_MAT], [rb(WALL, 2 * H, 2 * H - 2 * WALL), [-hx + WALL / 2, 0, 0], SIDE_MAT],
+      [rb(2 * hx, WALL, 2 * H), [0, -H + WALL / 2, 0], SIDE_MAT]],
+    edges: [strip(2 * hx - 0.02, e, WALL * 0.8, 0, H + e / 2, H - WALL / 2), strip(2 * hx - 0.02, e, WALL * 0.8, 0, H + e / 2, -H + WALL / 2),
+      strip(WALL * 0.8, e, 2 * H - 2 * WALL, hx - WALL / 2, H + e / 2, 0), strip(WALL * 0.8, e, 2 * H - 2 * WALL, -hx + WALL / 2, H + e / 2, 0),
+      strip(WALL * 0.6, 2 * H - 0.03, e, hx - WALL / 2, 0, H + 0.002), strip(WALL * 0.6, 2 * H - 0.03, e, -hx + WALL / 2, 0, H + 0.002),
+      strip(2 * hx - 0.03, WALL * 0.6, e, 0, -H + WALL / 2, H + 0.002)],
+    seams: [...[-INX, INX].flatMap((x) => [-INZ, INZ].map((z) => cyl(2 * H - WALL).translate(x, WALL / 2, z))),
+      ...[-INZ, INZ].map((z) => cyl(2 * INX).rotateZ(Math.PI / 2).translate(0, -INZ, z)),
+      ...[-INX, INX].map((x) => cyl(2 * INZ).rotateX(Math.PI / 2).translate(x, -INZ, 0))],
+    stand: new RoundedBoxGeometry(2 * hx, STAND, 2 * H, 4, 0.03).translate(0, -H - STAND / 2, 0),
+    shadow: new THREE.PlaneGeometry(2 * hx + 2 * SHADOW_PAD, 2 * H + 2 * SHADOW_PAD).rotateX(-Math.PI / 2).translate(0, -H - STAND - 0.001, 0),
+  };
+});
+
+/* engraved white inlay: colour map + bump map from the same letter mask */
+function engrave(W, HT, draw) {
+  const mask = canvasOf(W, HT), m = mask.getContext('2d'); m.fillStyle = '#fff'; m.textBaseline = 'middle';
+  const put = (text, x, y, font, align = 'left', strike = false) => {
+    m.font = font; m.textAlign = align; m.fillText(text, x, y);
+    if (strike) { const tw = m.measureText(text).width, x0 = align === 'right' ? x - tw : x; m.fillRect(x0 - 6, y - 3, tw + 12, 7); }
+  };
+  const fit = (text, weight, size, maxW) => { m.font = `${weight} ${size}px "Bricolage Grotesque"`; while (m.measureText(text).width > maxW && size > 40) { size -= 4; m.font = `${weight} ${size}px "Bricolage Grotesque"`; } return m.font; };
+  draw(put, fit, W, HT);
+  const tint = (color) => { const c = canvasOf(W, HT), g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, W, HT); g.globalCompositeOperation = 'destination-in'; g.drawImage(mask, 0, 0); return c; };
+  const out = canvasOf(W, HT), g = out.getContext('2d');
+  g.filter = 'blur(1.5px)'; g.globalAlpha = 0.85; g.drawImage(tint('#0d0502'), -2, -4); g.globalAlpha = 0.45; g.drawImage(tint('#d9a575'), 2, 4);
+  g.filter = 'none'; g.globalAlpha = 1;
+  const inlay = tint('#fbf6ee'), ig = inlay.getContext('2d');
+  const hole = canvasOf(W, HT), hg = hole.getContext('2d'); hg.fillStyle = '#000'; hg.fillRect(0, 0, W, HT); hg.globalCompositeOperation = 'destination-out'; hg.drawImage(mask, 0, 0);
+  ig.globalCompositeOperation = 'source-atop'; ig.filter = 'blur(3px)'; ig.globalAlpha = 0.55; ig.drawImage(hole, 3, 6);
+  g.drawImage(inlay, 0, 0);
+  const height = canvasOf(W, HT), bg = height.getContext('2d'); bg.fillStyle = '#fff'; bg.fillRect(0, 0, W, HT); bg.filter = 'blur(2px)'; bg.drawImage(tint('#000'), 0, 0);
+  const map = new THREE.CanvasTexture(out); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+  const bump = new THREE.CanvasTexture(height); bump.anisotropy = 8;
+  return { map, bump, aspect: W / HT };
+}
+const cubeLabel = (f) => engrave(1600, 480, (put, fit, W) => {
+  put(titleOf(f), 70, 108, fit(titleOf(f), 700, 100, W - 140));
+  put(`${sizeCat(f.inches)} ${f.gender}`, 72, 250, '400 64px "Bricolage Grotesque"');
+  put(ageText(f.age), 72, 352, '400 64px "Bricolage Grotesque"');
+  if (f.sold) put('SOLD', W - 70, 300, '700 100px "Bricolage Grotesque"', 'right');
+  else if (f.sale) { put(peso(f.price), W - 70, 228, '400 58px "Bricolage Grotesque"', 'right', true); put(peso(f.sale), W - 70, 336, '700 100px "Bricolage Grotesque"', 'right'); }
+  else put(peso(f.price), W - 70, 300, '700 100px "Bricolage Grotesque"', 'right');
+});
+const longLabel = (title, line, range) => engrave(3200, 300, (put, fit, W) => {
+  put(title, 80, 100, fit(title, 700, 104, W * 0.62));
+  put(line, 82, 222, '400 60px "Bricolage Grotesque"');
+  put(range, W - 80, 160, '700 92px "Bricolage Grotesque"', 'right');
+});
+
+const STICKER = { sale: ['SALE', '#E63946', '#fff', -0.05], new: ['NEW!', '#2ec4b6', '#fff', -0.08], featured: ['FEATURED', '#FFD23F', '#1d1410', 0.05], sold: ['SOLD', '#3b3b3b', '#fff', -0.04] };
+const stickerTex = memo((tags) => tex(1280, 256, (g) => {
+  let x = 24;
+  for (const tag of tags.split(',')) {
+    const L = STICKER[tag]; if (!L) continue;
+    g.font = '700 84px "Bricolage Grotesque"';
+    const bw = g.measureText(L[0]).width + 70, bh = 132;
+    g.save(); g.translate(x + bw / 2, 128); g.rotate(L[3]);
+    g.fillStyle = '#1d1410'; g.beginPath(); g.roundRect(-bw / 2 + 7, -bh / 2 + 9, bw, bh, 30); g.fill();
+    g.fillStyle = '#fff'; g.strokeStyle = '#1d1410'; g.lineWidth = 7; g.beginPath(); g.roundRect(-bw / 2, -bh / 2, bw, bh, 30); g.fill(); g.stroke();
+    g.fillStyle = L[1]; g.beginPath(); g.roundRect(-bw / 2 + 13, -bh / 2 + 13, bw - 26, bh - 26, 20); g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.roundRect(-bw / 2 + 22, -bh / 2 + 19, bw - 44, 16, 8); g.fill();
+    g.fillStyle = L[2]; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(L[0], 0, 6);
+    g.restore(); x += bw + 26;
+  }
+}));
+
+/* ---------------------------------------------------------------- renderers: one per tank shape, copied into each tank's 2D canvas */
+const KIND = { cube: { hx: 1, aspect: 3 / 4, sy: 1 }, long: { hx: 3, aspect: 13 / 5, sy: 0.68 } };   // sy: glass height (long tanks are lower)
+const PR = Math.min(devicePixelRatio, 1.5);
+const RENDERERS = {};
+function rendererFor(kind) {
+  if (!RENDERERS[kind]) {
+    const r = new THREE.WebGLRenderer({ antialias: true, stencil: true });
+    r.toneMapping = THREE.NoToneMapping; r.setClearColor(new THREE.Color(PEACH), 1); r.setPixelRatio(1);
+    RENDERERS[kind] = { r, env: new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(r), 0.04).texture, w: 0, h: 0 };
+  }
+  return RENDERERS[kind];
+}
+function fitCamera(cam, box, margin) {
+  cam.lookAt(box.getCenter(new THREE.Vector3()));
+  const pts = []; for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) pts.push(new THREE.Vector3(x, y, z));
+  let lo = 2, hi = 60;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2; cam.fov = mid; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    pts.every((p) => { const v = p.clone().project(cam); return Math.abs(v.x) <= margin && Math.abs(v.y) <= margin; }) ? (hi = mid) : (lo = mid);
+  }
+  cam.fov = hi; cam.updateProjectionMatrix();
+}
+
+let scrollImpulse = 0, lastScroll = scrollY;
+const tip = document.getElementById('tip'), card = document.getElementById('card');
+const views = new Set(); window.__views = views;   // for checks in the browser console
+const io = new IntersectionObserver((es) => es.forEach((e) => { e.target.__view.visible = e.isIntersecting; }), { rootMargin: '150px' });
+
+class Tank {
+  // o: { kind, fishes, labelTex, stickers, floor, back }
+  constructor(parent, o) {
+    Object.assign(this, { kind: o.kind, hx: KIND[o.kind].hx, aspect: KIND[o.kind].aspect, fishes: o.fishes, baseFloor: o.floor, baseBack: o.back });
+    this.el = document.createElement('div'); this.el.className = `view ${o.kind}`; this.el.__view = this;
+    this.canvas = document.createElement('canvas'); this.ctx = this.canvas.getContext('2d'); this.el.append(this.canvas);
+    this.canvas.setAttribute('role', 'img');
+    this.canvas.setAttribute('aria-label', o.kind === 'cube' ? `${titleOf(o.fishes[0])}, ${sizeCat(o.fishes[0].inches)} ${o.fishes[0].gender}, ${o.fishes[0].sold ? 'sold' : peso(nowPrice(o.fishes[0]))}` : o.aria);
+    parent.append(this.el);
+
+    const R = rendererFor(this.kind), hx = this.hx, INX = hx - WALL;
+    const scene = (this.scene = new THREE.Scene()); scene.environment = R.env;
+    const back = new THREE.Mesh(new THREE.PlaneGeometry(80, 80), BACKDROP_MAT); back.position.z = -8; scene.add(back);
+    const lamp = new THREE.DirectionalLight('#fff', 1.4); lamp.position.set(0.4, 6, 1.5); scene.add(lamp);
+    this.cam = new THREE.PerspectiveCamera(20, this.aspect, 0.1, 90); this.cam.position.set(0, 2.1, 11.5 + (hx - 1) * 1.5);
+    const sy0 = KIND[o.kind].sy;
+    fitCamera(this.cam, new THREE.Box3(new THREE.Vector3(-hx - 0.06, -H * sy0 - STAND, -H), new THREE.Vector3(hx + 0.06, H * sy0, H + 0.1)), 0.99);   // tight: tanks sit close together
+
+    // root = glass, water, floor, back: squashed to this tank's height. world = things that must keep their shape (fish, sticker).
+    // front = stand, plate and shadow, moved down to sit under the lower glass.
+    const sy = (this.sy = KIND[o.kind].sy);
+    const root = (this.root = new THREE.Group()); root.scale.y = sy; scene.add(root);
+    const world = (this.world = new THREE.Group()); scene.add(world);
+    const front = new THREE.Group(); front.position.y = -H * sy + H; scene.add(front);
+    const G = shellGeo(hx);
+    for (const [g, p, m] of G.panels) { const mesh = new THREE.Mesh(g, m); mesh.position.set(...p); mesh.renderOrder = 5; root.add(mesh); }
+    for (const g of G.edges) { const mesh = new THREE.Mesh(g, EDGE_MAT); mesh.renderOrder = 6; root.add(mesh); }
+    for (const g of G.seams) { const mesh = new THREE.Mesh(g, SEAM_MAT); mesh.renderOrder = 4; root.add(mesh); }
+    front.add(new THREE.Mesh(G.stand, WOOD_MAT), new THREE.Mesh(G.shadow, shadowMat(hx)));
+
+    // engraved plate on the stand
+    const L = o.labelTex, lw = 2 * hx - 0.06, lh = Math.min(lw / L.aspect, STAND - 0.04);
+    this.labelMat = new THREE.MeshStandardMaterial({ map: L.map, bumpMap: L.bump, bumpScale: 2.5, transparent: true, roughness: 0.6 });
+    const label = new THREE.Mesh(new THREE.PlaneGeometry(lh * L.aspect, lh), this.labelMat); label.position.set(0, -H - STAND / 2, H + 0.002); front.add(label);
+    this.own = [label.geometry];
+
+    if (o.stickers) {
+      const sw = 1.85, st = new THREE.Mesh(new THREE.PlaneGeometry(sw, sw / 5), new THREE.MeshBasicMaterial({ map: stickerTex(o.stickers), transparent: true, depthWrite: false }));
+      st.position.set(-hx + 0.05 + sw / 2, H * sy - 0.02 - sw / 10, H + 0.004); st.renderOrder = 8; world.add(st); this.own.push(st.geometry);
+    }
+
+    // water: surface ripples come from the fish, not the cursor
+    const w = 2 * INX - 0.004, d = 2 * INZ - 0.004, bottom = -INZ + 0.002, h = WATER_TOP - bottom;
+    const wg = new THREE.BoxGeometry(w, h, d, Math.round(32 * hx), 1, 32).translate(0, bottom + h / 2, 0);
+    this.water = new THREE.Mesh(wg, [WATER_SIDE, WATER_SIDE, WATER_TOP_MAT, WATER_SIDE, WATER_SIDE, WATER_SIDE]); this.water.renderOrder = 6; root.add(this.water);
+    this.waterBase = wg.attributes.position.array.slice();
+    this.line = new THREE.Mesh(new THREE.PlaneGeometry(2 * INX, 0.014, Math.round(40 * hx), 1), LINE_MAT); this.line.position.z = INZ - 0.004; this.line.renderOrder = 7; root.add(this.line);
+    this.causticGeo = new THREE.PlaneGeometry(2 * INX, 2 * INZ, Math.round(48 * hx), 48).rotateX(-Math.PI / 2);
+    this.causticMat = causticMat(0.85); this.causticMat.uniforms.rep.value.set(1.6 * hx, 1.6);
+    this.caustic = new THREE.Mesh(this.causticGeo, this.causticMat); this.caustic.renderOrder = 3; root.add(this.caustic);
+    this.own.push(wg, this.line.geometry, this.causticGeo);
+
+    // fish, scaled by their real length
+    const n = this.fishes.length, range = hx - 0.45;
+    this.sim = this.fishes.map((f, i) => {
+      const fish = new Fish(f.model, f.seed);
+      fish.group.traverse((obj) => { obj.userData.fish = f; });
+      const scale = 1.6 * (1 - Math.exp(-f.inches * 0.51 / 1.6));   // ~3x the old size; eases off for big fish so they can still turn in the tank (bigger stays bigger)
+      // a fish never gets taller than the water it swims in (matters in the lower long tanks)
+      const column = (WATER_TOP + INZ - 0.2) * this.sy, fit = Math.min(scale, (column * 0.92) / (2 * fish.hh));
+      fish.group.scale.setScalar(fit); world.add(fish.group);
+      const P = personality(f.id), home = n === 1 ? 0 : -range + ((i + 0.5) * 2 * range) / n;
+      return { f, fish, scale: fish.group.scale.x, P, home, amp: (n === 1 ? 0.45 : Math.max(0.3, (range / n) * 1.3)) * P.roam, wave: P.a,
+        pos: new THREE.Vector3(home, 0.1, 0.05), vel: new THREE.Vector3(0.1, 0, 0),
+        sipAt: 2 + P.sipEvery * Math.random(), sipUntil: 0, restAt: 4 + P.restEvery * Math.random(), restUntil: 0, noticeCheck: Math.random() * 3, noticeUntil: 0, rip: 0 };
+    });
+    this.fishGroups = this.sim.map((s) => s.fish.group);
+
+    this.tilt = this.tiltV = this.tiltZ = this.tiltZV = 0; this.hover = null; this.hoverFish = null;
+    this.ray = new THREE.Raycaster(); this.ndc = new THREE.Vector2(); this.plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.1); this.hit = new THREE.Vector3();
+    this.canvas.addEventListener('pointermove', (e) => this.onMove(e));
+    this.canvas.addEventListener('pointerleave', () => { this.hover = null; this.hoverFish = null; this.canvas.style.cursor = ''; });
+    this.canvas.addEventListener('click', (e) => {
+      this.onMove(e);
+      const f = this.kind === 'cube' ? this.fishes[0] : this.hoverFish;
+      if (f) openCardBeside(f, this.fishRect(f)); else closeCard();
+    });
+
+    if (this.kind === 'cube') {
+      const f = this.fishes[0], b = (this.cart = document.createElement('button')); b.className = 'cart'; b.type = 'button';
+      b.textContent = f.sold ? 'Sold' : 'Add to cart'; b.disabled = f.sold; this.el.append(b);
+      b.addEventListener('click', () => addToCart(b));
+    }
+    this.applyLook(); this.resize(); views.add(this); io.observe(this.el);
+  }
+  applyLook() {
+    const fk = look.floor || this.baseFloor, bk = look.back || this.baseBack;
+    if (fk !== this.floorKind) {
+      if (this.floorObj) this.root.remove(this.floorObj);
+      const a = floorAsset(this.hx, fk); this.floorObj = a.make(); this.root.add(this.floorObj); this.floorKind = fk; this.floorA = a;
+      const p = this.causticGeo.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, a.height(p.getX(i), p.getZ(i)) + 0.006); p.needsUpdate = true;
+      this.caustic.visible = !a.noCaustic; this.causticMat.uniforms.strength.value = a.soft ? 0.5 : 0.85;
+    }
+    if (bk !== this.backKind) { if (this.backObj) this.root.remove(this.backObj); this.backObj = backAsset(this.hx, bk, this.sy)(); this.root.add(this.backObj); this.backKind = bk; }
+  }
+  resize() {
+    const cw = this.el.clientWidth || 300; this.pw = Math.round(cw * PR); this.ph = Math.round(this.pw / this.aspect);
+    this.canvas.width = this.pw; this.canvas.height = this.ph;
+    if (this.cart) {   // line the button up with the front of the stand, just below its shadow
+      const yb = -H * this.sy - STAND, l = new THREE.Vector3(-this.hx, yb, H).project(this.cam), r = new THREE.Vector3(this.hx, yb, H).project(this.cam), s = new THREE.Vector3(0, yb, H + 0.28).project(this.cam);
+      Object.assign(this.cart.style, { marginLeft: `${((l.x + 1) / 2) * 100}%`, width: `${((r.x - l.x) / 2) * 100}%`, marginTop: `${-((s.y + 1) / 2) * (cw / this.aspect) + 4}px` });
+    }
+  }
+  // where a fish is on screen right now, so its card can open beside it instead of on top of it
+  fishRect(f) {
+    const s = this.sim.find((x) => x.f === f), box = new THREE.Box3().setFromObject(s.fish.group), r = this.canvas.getBoundingClientRect();
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+      const v = new THREE.Vector3(x, y, z).project(this.cam), px = r.left + ((v.x + 1) / 2) * r.width, py = r.top + ((1 - v.y) / 2) * r.height;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return { left: x0, right: x1, top: y0, bottom: y1 };
+  }
+  onMove(e) {
+    const r = this.canvas.getBoundingClientRect();
+    this.ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(this.ndc, this.cam);
+    this.hover = this.ray.ray.intersectPlane(this.plane, this.hit) ? this.hit.clone() : null;
+    const hitFish = this.ray.intersectObjects(this.fishGroups, true)[0];
+    this.hoverFish = hitFish ? hitFish.object.userData.fish : null;
+    this.canvas.style.cursor = this.kind === 'cube' || this.hoverFish ? LOOK_CURSOR : 'default';
+  }
+  update(t, dt) {
+    const hx = this.hx, INX = hx - WALL;
+    this.tiltV += (-this.tilt * 34 - this.tiltV * 1.6) * dt + scrollImpulse * 2.2;
+    this.tiltZV += (-this.tiltZ * 28 - this.tiltZV * 1.5) * dt + scrollImpulse * 1.3;
+    this.tilt = THREE.MathUtils.clamp(this.tilt + this.tiltV * dt, -0.45, 0.45);
+    this.tiltZ = THREE.MathUtils.clamp(this.tiltZ + this.tiltZV * dt, -0.35, 0.35);
+
+    // the fish nearest the cursor comes over to look; the rest wander, and now and then swim up to sip at the surface
+    // fish mostly ignore the shopper. Every few seconds each one may notice the pointer, on its own whim, and come look for a moment
+    let near = null;
+    for (const s of this.sim) {
+      if (!this.hover) { s.noticeUntil = 0; continue; }
+      if (t > s.noticeCheck) { s.noticeCheck = t + 1.5 + Math.random() * 4; if (Math.random() < s.P.curious * 0.22) s.noticeUntil = t + 1.5 + Math.random() * 3.5; }
+      if (t < s.noticeUntil && (!near || s.noticeUntil > near.noticeUntil)) near = s;
+    }
+    for (const s of this.sim) {
+      const P = s.P, hh = s.fish.hh * s.scale, lim = INX - 0.5 * s.scale - 0.03, lowY = this.floorA.top * this.sy + hh + 0.03, topY = Math.max(lowY, WATER_TOP * this.sy - hh * 0.95);
+      const zlim = Math.max(0, INZ - 0.5 * s.scale - 0.03);   // it can turn to face the glass, so allow its full half length
+      if (t > s.sipAt && t > s.restUntil) { s.sipUntil = t + 2.4; s.sipAt = t + P.sipEvery * (0.7 + Math.random() * 0.6); }
+      if (t > s.restAt && t > s.sipUntil) { s.restUntil = t + P.restFor; s.restAt = t + P.restEvery * (0.7 + Math.random() * 0.6); s.restPos = s.pos.clone(); }
+      const resting = t < s.restUntil && s !== near;
+      const shy = s === near && P.curious < 0.35;                       // a shy fish only drifts a little toward you
+      let tx, ty, tz;
+      if (s.f === hoverCardFish) { tx = s.pos.x; ty = s.pos.y; tz = s.pos.z; }   // hold still while its card is open
+      else if (s === near) { const k = shy ? 0.35 : 1; tx = s.pos.x + (this.hover.x - s.pos.x) * k; ty = s.pos.y + (this.hover.y - s.pos.y) * k; tz = 0.2 + P.front * 0.5; }
+      else if (resting) { tx = s.restPos.x; ty = s.restPos.y - 0.03; tz = s.restPos.z; }
+      else if (t < s.sipUntil) { tx = s.pos.x + Math.sign(s.vel.x || 1) * 0.2; ty = topY; tz = 0.1; }
+      else {   // wander: picks its own random spots at random times, sometimes darts, sometimes doubles back
+        if (!s.goal || t > s.goalAt || s.pos.distanceTo(s.goal) < 0.08) {
+          const r = Math.random();
+          s.dash = r < 0.12 ? 1.8 + Math.random() : r < 0.35 ? 0.5 : 1;                  // dart, dawdle or cruise
+          const span = Math.max(s.amp * 1.6, 0.3), gx = Math.random() < 0.2 ? s.pos.x - Math.sign(s.vel.x || 1) * span * 0.6   // turn back
+            : s.home + (Math.random() * 2 - 1) * span;
+          const depth = THREE.MathUtils.clamp(P.depth + (Math.random() - 0.5) * 0.7, 0, 1);
+          s.goal = new THREE.Vector3(gx, THREE.MathUtils.lerp(lowY, topY, depth), P.front + (Math.random() * 2 - 1) * 0.5);
+          s.goalAt = t + 2 + Math.random() * 7 / P.pace;
+        }
+        tx = s.goal.x; ty = s.goal.y; tz = s.goal.z;
+      }
+      const target = new THREE.Vector3(THREE.MathUtils.clamp(tx, -lim, lim), THREE.MathUtils.clamp(ty, lowY, topY), THREE.MathUtils.clamp(tz, -zlim, zlim));
+      const steer = target.sub(s.pos).multiplyScalar((s === near ? (shy ? 0.8 : 1.4 + P.curious) : 1.1 * (s.dash || 1)) * (resting ? 0.6 : P.pace));
+      for (const o of this.sim) if (o !== s) { const dx = s.pos.x - o.pos.x, gap = (s.scale + o.scale) * 0.42; if (Math.abs(dx) < gap && Math.abs(s.pos.y - o.pos.y) < gap * 0.6 && Math.abs(s.pos.z - o.pos.z) < gap * 0.8) steer.x += Math.sign(dx || 1) * (gap - Math.abs(dx)) * 3; }
+      s.vel.lerp(steer, Math.min(1, dt * 3));
+      s.pos.addScaledVector(s.vel, dt * MOTION);
+      s.pos.x = THREE.MathUtils.clamp(s.pos.x, -lim, lim); s.pos.z = THREE.MathUtils.clamp(s.pos.z, -zlim, zlim);
+      s.fish.group.position.copy(s.pos);
+      if (s.vel.lengthSq() > 0.0004 && !resting) {
+        const want = Math.atan2(-s.vel.z * 0.6, s.vel.x);
+        let diff = want - s.fish.group.rotation.y; diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+        s.fish.group.rotation.y += diff * Math.min(1, dt * 2.5 * P.pace);
+      }
+      // nose follows the climb a little, plus this fish's own resting nose-up/down habit
+      const pitch = THREE.MathUtils.clamp(s.vel.y * 1.2, -0.35, 0.35) + P.tilt;
+      s.fish.group.rotation.z += (pitch * Math.sign(Math.cos(s.fish.group.rotation.y) || 1) - s.fish.group.rotation.z) * Math.min(1, dt * 2);
+      // tail beat: faster and wider when it is hurrying, a lazy flutter when resting
+      const effort = resting ? 0.25 : THREE.MathUtils.clamp(0.55 + s.vel.length() * 2.5, 0.55, 1.6);
+      s.wave += dt * P.beat * 6.283 * (0.45 + effort * 0.55) * MOTION;
+      s.fish.update(s.wave, 0.045 * P.wiggle * effort);
+      // the fish under the pointer (or with its card open) swells a little so it reads as clickable
+      const lift = s.f === this.hoverFish || s.f === hoverCardFish || (this.kind === 'cube' && this.hover) ? 1.1 : 1;
+      s.fish.group.scale.setScalar(THREE.MathUtils.lerp(s.fish.group.scale.x, s.scale * lift, Math.min(1, dt * 10)));
+      s.fish.outline(this.kind === 'long' && (s.f === this.hoverFish || s.f === hoverCardFish), 4.5 * PR, this.pw, this.ph);   // white outline in the On sale / New / Featured tanks
+      // how much this fish stirs the surface: more when it is close to the top and moving fast
+      const closeness = THREE.MathUtils.clamp(1 - (WATER_TOP * this.sy - s.pos.y - s.fish.hh * s.scale) / 0.5, 0, 1);
+      s.rip += (Math.min(0.04, closeness * closeness * (0.03 + s.vel.length() * 0.12)) - s.rip) * Math.min(1, dt * 4);
+    }
+
+    const sources = this.sim.filter((s) => s.rip > 0.002);
+    // slosh is a tilt angle, so a long tank tips by the same angle as a cube instead of 3x the height;
+    // every fish adds its own rings, and the total is capped so the water never climbs over the rim
+    const surfY = (x, z) => {
+      let y = WATER_TOP + (this.tilt * 0.42 * x) / hx + this.tiltZ * z * 0.3
+        + (Math.sin(x * 4 + t * 2.2) * 0.012 + Math.sin(z * 5 - t * 1.7) * 0.01 + Math.sin((x + z) * 7 + t * 3.1) * 0.005) * MOTION;
+      let rings = 0;
+      for (const s of sources) { const dd = Math.hypot(x - s.pos.x, z - s.pos.z); rings += s.rip * Math.sin(dd * 14 - t * 10) * Math.exp(-dd * 1.5); }
+      y += THREE.MathUtils.clamp(rings, -0.06, 0.06) * MOTION;
+      return THREE.MathUtils.clamp(y, WATER_TOP - 0.12, H - 0.045);
+    };
+    const p = this.water.geometry.attributes.position, b = this.waterBase;
+    for (let i = 0; i < p.count; i++) if (b[i * 3 + 1] > WATER_TOP - 0.01) p.setY(i, surfY(b[i * 3], b[i * 3 + 2]));
+    p.needsUpdate = true; this.water.geometry.computeVertexNormals();
+    const wl = this.line.geometry.attributes.position;
+    for (let i = 0; i < wl.count; i++) wl.setY(i, surfY(wl.getX(i), INZ) + (i < wl.count / 2 ? 0.007 : -0.007));
+    wl.needsUpdate = true;
+    this.causticMat.uniforms.t.value = t * 0.35 * MOTION;
+  }
+  render() {
+    const R = rendererFor(this.kind);
+    if (R.w !== this.pw || R.h !== this.ph) { R.r.setSize(this.pw, this.ph, false); R.w = this.pw; R.h = this.ph; }
+    R.r.render(this.scene, this.cam);
+    this.ctx.drawImage(R.r.domElement, 0, 0);
+  }
+  dispose() {
+    io.unobserve(this.el); views.delete(this); this.el.remove();
+    this.own.forEach((g) => g.dispose()); this.labelMat.map.dispose(); this.labelMat.bumpMap.dispose(); this.labelMat.dispose(); this.causticMat.dispose();
+    this.sim.forEach((s) => s.fish.dispose());   // models and textures are shared between tanks, so only the per-fish materials go
+  }
+}
+
+/* ---------------------------------------------------------------- cart + card */
+function addToCart(btn) {
+  btn.classList.add('added'); btn.textContent = 'Added to cart';
+  setTimeout(() => { btn.classList.remove('added'); btn.textContent = 'Add to cart'; }, 1600);
+}
+function openCard(f) {
+  tip.style.display = 'none';
+  card.innerHTML = `<div class="win-bar"><span>${f.breed}</span><button type="button" aria-label="Close">✕</button></div>
+    <img src="img/fish${f.img}.jpg" alt="${f.type} goldfish, ${f.color}">
+    <div class="body"><h3>${titleOf(f)}</h3><p class="meta">${sizeCat(f.inches)} ${f.gender}, ${f.inches} in</p><p class="meta">${ageText(f.age)}</p>
+    <div class="price">${f.sold ? 'Sold' : f.sale ? `<span class="was">${peso(f.price)}</span>${peso(f.sale)}` : peso(f.price)}</div>
+    <button class="cart" type="button" ${f.sold ? 'disabled' : ''}>${f.sold ? 'Sold' : 'Add to cart'}</button></div>`;
+  card.querySelector('.win-bar button').addEventListener('click', () => card.close());
+  const b = card.querySelector('.cart'); if (!f.sold) b.addEventListener('click', () => addToCart(b));
+  card.showModal();
+}
+card.addEventListener('click', (e) => { if (e.target === card) card.close(); });
+
+// Clicking a fish opens its card BESIDE the fish (right if there is room, else left, else below/above),
+// never on top of it. The fish holds still while its card is open.
+const LOOK_CURSOR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="13" cy="13" r="9" fill="#fff" fill-opacity=".55" stroke="#1d1410" stroke-width="3"/><path d="M20 20l8 8" stroke="#1d1410" stroke-width="4" stroke-linecap="round"/><path d="M9 11a5 5 0 0 1 5-4" stroke="#F46A25" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>')}") 13 13, pointer`;
+const hc = document.getElementById('hovercard');
+let hoverCardFish = null, cardOpener = null;
+function openCardBeside(f, fishBox) {
+  hoverCardFish = f; cardOpener = document.activeElement;
+  hc.innerHTML = `<div class="win-bar"><span>${f.breed}</span><button class="x" type="button" aria-label="Close">✕</button></div>
+    <img src="img/fish${f.img}.jpg" alt="${f.type} goldfish, ${f.color}">
+    <div class="body"><h3>${titleOf(f)}</h3><p class="meta">${sizeCat(f.inches)} ${f.gender}, ${f.inches} in</p><p class="meta">${ageText(f.age)}</p>
+    <div class="price">${f.sold ? 'Sold' : f.sale ? `<span class="was">${peso(f.price)}</span>${peso(f.sale)}` : peso(f.price)}</div>
+    <button class="cart" type="button" ${f.sold ? 'disabled' : ''}>${f.sold ? 'Sold' : 'Add to cart'}</button></div>`;
+  hc.querySelector('.x').addEventListener('click', closeCard);
+  const b = hc.querySelector('.cart'); if (!f.sold) b.addEventListener('click', () => addToCart(b));
+  hc.style.display = 'block';
+  const w = hc.offsetWidth, h = hc.offsetHeight, gap = 18, m = 8;
+  const midY = (fishBox.top + fishBox.bottom) / 2, midX = (fishBox.left + fishBox.right) / 2;
+  let left, top;
+  if (fishBox.right + gap + w <= innerWidth - m) { left = fishBox.right + gap; top = midY - h / 2; }
+  else if (fishBox.left - gap - w >= m) { left = fishBox.left - gap - w; top = midY - h / 2; }
+  else { left = midX - w / 2; top = fishBox.bottom + gap + h <= innerHeight - m ? fishBox.bottom + gap : fishBox.top - gap - h; }
+  hc.style.left = `${THREE.MathUtils.clamp(left, m, innerWidth - w - m)}px`;
+  hc.style.top = `${THREE.MathUtils.clamp(top, m, innerHeight - h - m)}px`;
+  hc.querySelector('.x').focus({ preventScroll: true });
+}
+function closeCard() { if (!hoverCardFish) return; hc.style.display = 'none'; hoverCardFish = null; if (cardOpener && cardOpener.focus) cardOpener.focus({ preventScroll: true }); }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
+addEventListener('pointerdown', (e) => { if (hoverCardFish && !hc.contains(e.target) && e.target.tagName !== 'CANVAS') closeCard(); });
+addEventListener('scroll', closeCard, { passive: true });
+
+/* ---------------------------------------------------------------- results */
+const look = { floor: '', back: '' };
+const results = document.getElementById('results'), countEl = document.getElementById('count'), resetAll = document.getElementById('resetAll');
+resetAll.addEventListener('click', () => {
+  FILTERS.forEach((F) => sel[F.key].clear()); aside.querySelectorAll('input[type="checkbox"]').forEach((i) => (i.checked = false));
+  price.min = price.max = null; document.getElementById('pmin').value = document.getElementById('pmax').value = '';
+  query = ''; document.getElementById('q').value = ''; document.getElementById('sort').value = 'featured';
+  update();
+});
+const SORTS = {
+  featured: (a, b) => (b.tags.includes('featured') - a.tags.includes('featured')) || (b.tags.includes('new') - a.tags.includes('new')) || a.id - b.id,
+  low: (a, b) => nowPrice(a) - nowPrice(b), high: (a, b) => nowPrice(b) - nowPrice(a), young: (a, b) => a.age - b.age,
+};
+const GROUPS = [['sale', 'On Sale', 'sale'], ['new', 'New Arrivals', 'new'], ['featured', 'Featured', 'featured'], ['rest', 'The Rest', '']];
+const MAX_PER_TANK = 8;
+
+function update() {
+  refreshCounts();
+  [...views].forEach((v) => v.dispose());
+  results.innerHTML = '';
+  const list = FISH.filter((f) => matches(f)).sort(SORTS[document.getElementById('sort').value]);
+  if (!list.length) { countEl.textContent = 'No fish match'; results.innerHTML = '<div class="win empty">Nothing matches these filters. Try removing one, or reset a group.</div>'; return; }
+
+  const cubeGrid = (fish, heading) => {
+    if (heading) { const h = document.createElement('h2'); h.className = 'grid-title'; h.textContent = heading; results.append(h); }
+    const grid = document.createElement('div'); grid.className = 'grid'; results.append(grid);
+    for (const f of fish) {
+      const tags = [...(f.sold ? ['sold'] : []), ...(f.sale ? ['sale'] : []), ...f.tags.filter((t) => t !== 'sale')].join(',');
+      new Tank(grid, { kind: 'cube', fishes: [f], labelTex: cubeLabel(f), stickers: tags || null, floor: f.floor, back: f.back });
+    }
+  };
+
+  const browsing = anyFilter() || document.getElementById('sort').value !== 'featured';
+  resetAll.hidden = !browsing;
+  if (browsing) {   // the shopper is filtering or sorting: every fish in its own cube tank, in their order
+    countEl.textContent = `${list.length} fish`;
+    cubeGrid(list);
+    return;
+  }
+
+  // default page: shared long tanks for Sale, New and Featured, then a cube for every other fish
+  const used = new Set(); let tanks = 0;
+  for (const [key, name, sticker] of GROUPS.filter((g) => g[0] !== 'rest')) {
+    const g = list.filter((f) => !used.has(f) && !f.sold && (key === 'sale' ? f.sale : f.tags.includes(key)));
+    g.forEach((f) => used.add(f));
+    for (let i = 0; i < g.length; i += MAX_PER_TANK) {
+      const chunk = g.slice(i, i + MAX_PER_TANK), prices = chunk.map(nowPrice);
+      const range = Math.min(...prices) === Math.max(...prices) ? peso(prices[0], false) : `${peso(Math.min(...prices), false)} to ${peso(Math.max(...prices), false)}`;
+      const title = name.toUpperCase();
+      const tank = new Tank(results, { kind: 'long', fishes: chunk, stickers: sticker, floor: 'sand', back: 'none',
+        labelTex: longLabel(title, `${chunk.length} fish. Click one to see it.`, range),
+        aria: `${name} tank: ${chunk.map((f) => `${titleOf(f)} ${peso(nowPrice(f))}`).join('; ')}` });
+      // keyboard and screen-reader way in: one button per fish opens the same card
+      const list2 = document.createElement('div'); list2.className = 'sr';
+      chunk.forEach((f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${titleOf(f)}, ${peso(nowPrice(f))}`; b.addEventListener('click', () => openCardBeside(f, tank.fishRect(f))); list2.append(b); });
+      tank.el.append(list2);
+      tanks++;
+    }
+  }
+  const rest = list.filter((f) => !used.has(f));
+  if (rest.length) cubeGrid(rest, 'More fish');
+  countEl.textContent = `${list.length} fish`;
+}
+
+buildFilters();
+let qTimer; document.getElementById('q').addEventListener('input', (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { query = e.target.value.trim().toLowerCase(); update(); }, 250); });
+document.getElementById('sort').addEventListener('change', update);
+document.getElementById('floorSel').addEventListener('change', (e) => { look.floor = e.target.value; views.forEach((v) => v.applyLook()); });
+document.getElementById('backSel').addEventListener('change', (e) => { look.back = e.target.value; views.forEach((v) => v.applyLook()); });
+document.getElementById('glassSel').addEventListener('change', (e) => setGlass(e.target.value));
+addEventListener('resize', () => views.forEach((v) => v.resize()));
+update();
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  scrollImpulse = THREE.MathUtils.clamp((scrollY - lastScroll) * 0.02, -1.5, 1.5); lastScroll = scrollY;
+  const t = now / 1000;
+  for (const v of views) if (v.visible) { v.update(t, dt); v.render(); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

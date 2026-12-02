@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aquazure Goldies Pitch</title>
+<link rel="icon" href="img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --peach:#F8D9C0; --ink:#1d1410; --orange:#F46A25; --cream:#FFF4EA; --mint:#bff3ee; --deep:#0c3b44; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; background:#0c3b44; color:#fff; font-family:'Bricolage Grotesque',system-ui,sans-serif; }
+  #sea { position:fixed; inset:0; width:100%; height:100%; display:block; }
+  button, input { font:inherit; }
+  :focus-visible { outline:3px solid #ffd9a8; outline-offset:3px; }
+
+  /* ---------------- slides */
+  .slide { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:center; padding:56px 120px 64px 72px;
+    opacity:0; visibility:hidden; transform:translateY(60px); transition:opacity .7s, transform .9s cubic-bezier(.2,.7,.2,1), visibility 0s .9s; pointer-events:none; }
+  .slide.active { opacity:1; visibility:visible; transform:none; transition:opacity .8s .25s, transform 1s .2s cubic-bezier(.2,.7,.2,1), visibility 0s; }
+  .slide.above { transform:translateY(-80px); }
+  .slide.active > * { pointer-events:auto; }
+  .kicker { font-size:18px; font-weight:700; color:var(--mint); margin:0 0 6px; opacity:.9; }
+  h1, h2 { margin:0; line-height:.95; letter-spacing:-.02em; text-shadow:0 4px 24px rgba(0,20,30,.45); }
+  h2 { font-size:clamp(44px, 5.4vw, 82px); font-weight:800; margin-bottom:28px; max-width:16ch; }
+  .lead { font-size:clamp(18px, 1.6vw, 24px); line-height:1.45; max-width:48ch; color:#eef9fb; text-shadow:0 2px 12px rgba(0,20,30,.6); margin:0 0 22px; }
+
+  /* retro window panels (same look as the shop) */
+  .win { background:var(--cream); color:var(--ink); border:3px solid var(--ink); border-radius:12px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; }
+  .win-bar { display:flex; align-items:center; gap:10px; background:var(--orange); color:#fff; padding:7px 12px; border-bottom:3px solid var(--ink); font-weight:700; font-size:16px; }
+  .win-bar .r { margin-left:auto; font-weight:400; font-size:13px; opacity:.9; }
+  .win-body { padding:14px 16px 16px; }
+  .win-body p { margin:0; font-size:17px; line-height:1.45; }
+  .win-body b { color:#b8460f; }
+  .grid4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:22px; max-width:1240px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:22px; max-width:1240px; }
+  .btn { display:inline-block; font-weight:700; font-size:17px; padding:11px 20px; background:var(--orange); color:#fff; text-decoration:none; border:3px solid var(--ink); border-radius:10px; box-shadow:4px 4px 0 var(--ink); cursor:pointer; }
+  .btn:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .btn.quiet { background:#fff; color:var(--ink); }
+  .todo { display:inline-block; padding:0 8px; border:2px dashed var(--orange); border-radius:6px; color:#b8460f; font-weight:700; background:#fff7ef; }
+
+  /* depth gauge (slide navigation) */
+  .gauge { position:fixed; right:22px; top:50%; transform:translateY(-50%); z-index:20; display:flex; flex-direction:column; gap:7px; align-items:flex-end; }
+  .gauge button { all:unset; cursor:pointer; display:flex; align-items:center; gap:10px; font-size:13px; color:rgba(255,255,255,.55); }
+  .gauge button span { opacity:0; transform:translateX(6px); transition:.25s; white-space:nowrap; }
+  .gauge:hover button span, .gauge button[aria-current="step"] span { opacity:1; transform:none; }
+  .gauge button i { width:14px; height:3px; border-radius:2px; background:rgba(255,255,255,.45); transition:.3s; }
+  .gauge button[aria-current="step"] { color:#fff; font-weight:700; }
+  .gauge button[aria-current="step"] i { width:30px; background:var(--orange); }
+  .gauge button:focus-visible { outline:2px solid #ffd9a8; outline-offset:4px; border-radius:3px; }
+  .depth { position:fixed; left:24px; bottom:20px; z-index:20; font-size:14px; color:rgba(255,255,255,.75); display:flex; gap:16px; align-items:center; }
+  .depth b { font-size:22px; color:#fff; font-variant-numeric:tabular-nums; }
+  .brandmark { position:fixed; left:22px; top:16px; z-index:20; display:flex; align-items:center; gap:8px; font-weight:700; font-size:17px; color:#fff; text-shadow:0 2px 10px rgba(0,20,30,.6); transition:opacity .5s; }
+  .brandmark img { width:38px; height:38px; }
+  body[data-slide="0"] .brandmark { opacity:0; }
+
+  /* 1 title */
+  #s0 { align-items:center; text-align:center; justify-content:flex-end; padding-bottom:9vh; }
+  #s0 .logo { width:clamp(120px, 14vw, 210px); filter:drop-shadow(0 12px 30px rgba(0,0,0,.35)); animation:bob 5s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(-10px) rotate(-2deg); } }
+  #s0 h1 { font-size:clamp(54px, 7vw, 110px); font-weight:800; margin:4px 0 6px; }
+  #s0 .tag { font-size:clamp(20px, 2vw, 30px); color:var(--mint); margin:0 0 18px; }
+  #s0 .meta { font-size:16px; opacity:.8; }
+  #s0 .hint { margin-top:16px; font-size:14px; opacity:.6; }
+
+  /* 3 problem */
+  .problem { display:grid; grid-template-columns:1.15fr 1fr; gap:28px; max-width:1240px; align-items:start; }
+  .photoCompare { position:relative; }
+  .photoCompare .imgs { display:grid; grid-template-columns:1fr 1fr; }
+  .photoCompare figure { margin:0; position:relative; border-right:3px solid var(--ink); }
+  .photoCompare figure:last-child { border-right:0; }
+  .photoCompare img { display:block; width:100%; aspect-ratio:1; object-fit:cover; transition:filter .8s; }
+  .photoCompare figcaption { padding:8px 12px 12px; font-size:15px; line-height:1.35; }
+  .photoCompare .stamp { position:absolute; top:10px; left:10px; background:#fff; color:var(--ink); border:3px solid var(--ink); border-radius:8px; padding:2px 8px; font-weight:800; font-size:14px; transform:rotate(-4deg); }
+  .ledoff img.led { filter:saturate(.55) hue-rotate(28deg) brightness(.96) contrast(1.05); }
+  .stats { display:grid; gap:16px; }
+  .stat { display:flex; gap:14px; align-items:baseline; }
+  .stat strong { font-size:54px; line-height:1; color:var(--orange); font-weight:800; font-variant-numeric:tabular-nums; min-width:3.2ch; }
+  .stat span { font-size:17px; line-height:1.35; }
+  .src { font-size:12px; opacity:.65; margin-top:4px; }
+
+  /* 4 solution + 7 pipeline: 3D viewers */
+  .split { display:grid; grid-template-columns:1fr 1.1fr; gap:40px; max-width:1300px; align-items:center; }
+  .viewer { position:relative; border:3px solid var(--ink); border-radius:16px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; background:radial-gradient(circle at 50% 40%, #3ba9b2, #0f4955 70%); }
+  .viewer canvas { display:block; width:100%; aspect-ratio:4/3; cursor:grab; }
+  .viewer canvas:active { cursor:grabbing; }
+  .viewer .note { position:absolute; left:12px; bottom:10px; font-size:13px; opacity:.85; pointer-events:none; }
+  .ticks { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  .ticks li { display:flex; gap:12px; font-size:20px; line-height:1.35; text-shadow:0 2px 10px rgba(0,20,30,.6); }
+  .ticks li::before { content:''; flex:none; width:14px; height:14px; margin-top:7px; border-radius:50%; background:var(--orange); box-shadow:0 0 0 4px rgba(244,106,37,.3); }
+
+  /* 5 research bubbles */
+  .bubbles { position:relative; height:min(62vh, 560px); max-width:1240px; }
+  .bub { position:absolute; width:var(--s); height:var(--s); border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:18px; cursor:pointer; border:2px solid rgba(255,255,255,.7);
+    background:radial-gradient(circle at 32% 28%, rgba(255,255,255,.55), rgba(255,255,255,.12) 30%, rgba(160,230,235,.14) 70%, rgba(255,255,255,.35));
+    box-shadow:inset -10px -14px 30px rgba(0,40,60,.25), 0 10px 30px rgba(0,20,30,.25); animation:float 7s ease-in-out infinite; animation-delay:var(--d); transition:transform .3s; }
+  .bub:hover { transform:scale(1.06); }
+  .bub strong { font-size:calc(var(--s) * .2); line-height:1; font-weight:800; text-shadow:0 2px 10px rgba(0,30,40,.5); }
+  .bub span { font-size:14px; line-height:1.25; margin-top:6px; max-width:16ch; text-shadow:0 1px 6px rgba(0,30,40,.7); }
+  @keyframes float { 50% { translate:0 -14px; } }
+  .cite { position:absolute; right:0; bottom:0; width:min(440px, 40vw); display:none; }
+  .cite.open { display:block; animation:pop .35s; }
+  @keyframes pop { from { transform:scale(.9); opacity:0; } }
+  .cite a { color:#1d3f9a; word-break:break-all; font-size:13px; }
+
+  /* 6 live demo */
+  .demo { display:grid; grid-template-columns:1.6fr 1fr; gap:30px; max-width:1360px; align-items:start; }
+  .device { border:3px solid var(--ink); border-radius:14px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; background:var(--cream); }
+  .device .tabs { display:flex; gap:6px; padding:8px; background:#f2d8c2; border-bottom:3px solid var(--ink); }
+  .device .tabs button { border:2px solid var(--ink); background:#fff; color:var(--ink); border-radius:8px; padding:5px 12px; font-weight:700; font-size:14px; cursor:pointer; }
+  .device .tabs button[aria-pressed="true"] { background:var(--orange); color:#fff; }
+  .device .tabs .grow { margin-left:auto; }
+  .device .screen { position:relative; height:min(58vh, 560px); overflow:hidden; background:#0c3b44; }
+  .device iframe { position:absolute; left:0; top:0; width:1366px; border:0; transform-origin:0 0; }
+  .device.full { position:fixed; inset:12px; z-index:60; }
+  .device.full .screen { height:calc(100vh - 82px); }
+  .stack { display:flex; flex-wrap:wrap; gap:8px; margin:6px 0 14px; }
+  .chip { font-size:14px; font-weight:700; padding:5px 10px; border:2px solid var(--ink); border-radius:999px; background:#fff; color:var(--ink); }
+  .chip.o { background:var(--orange); color:#fff; }
+  .feat { margin:0; padding-left:18px; font-size:15px; line-height:1.5; }
+
+  /* 7 pipeline */
+  .steps { display:flex; gap:8px; align-items:stretch; margin:0 0 18px; max-width:1300px; }
+  #s6 h2 { font-size:clamp(38px, 4.4vw, 66px); }
+  #s6 .viewer canvas { aspect-ratio:auto; height:min(44vh, 430px); }
+  .step { flex:1; padding:9px 12px; border-radius:12px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.4); font-size:14px; line-height:1.25; transition:.4s; }
+  .step b { display:block; font-size:13px; color:var(--mint); }
+  .step.lit { background:var(--cream); color:var(--ink); border-color:var(--ink); box-shadow:4px 4px 0 var(--ink); transform:translateY(-4px); }
+  .step.lit b { color:var(--orange); }
+  .arrow { font-size:20px; opacity:.6; align-self:center; }
+  .scan { position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, transparent, rgba(191,243,238,.85), transparent); width:30%; left:-30%; opacity:0; }
+  .scan.go { animation:scan 1.2s ease-in-out; }
+  @keyframes scan { 0% { left:-30%; opacity:1; } 100% { left:100%; opacity:1; } }
+  .toggle { display:flex; gap:8px; margin-top:14px; }
+
+  /* 8 business model */
+  .model { display:grid; grid-template-columns:1fr 1fr; gap:26px; max-width:1300px; align-items:start; }
+  .streams { display:grid; gap:12px; }
+  .stream { display:flex; gap:12px; align-items:flex-start; }
+  .stream .tag { flex:none; font-size:12px; font-weight:800; padding:3px 8px; border-radius:6px; border:2px solid var(--ink); background:#bdf0d6; color:var(--ink); margin-top:3px; }
+  .stream .tag.later { background:#ffe2c4; }
+  .calc label { display:grid; grid-template-columns:150px 1fr 90px; gap:10px; align-items:center; font-weight:700; font-size:15px; margin-bottom:10px; }
+  .calc input[type=range] { accent-color:var(--orange); width:100%; }
+  .calc output { text-align:right; font-variant-numeric:tabular-nums; }
+  .calc .out { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px; }
+  .calc .out div { border:2px solid var(--ink); border-radius:10px; padding:8px 10px; background:#fff; }
+  .calc .out small { display:block; font-size:12px; opacity:.7; }
+  .calc .out strong { font-size:24px; font-variant-numeric:tabular-nums; }
+  .calc .out .big { grid-column:1 / -1; background:#fff1e4; }
+  .calc .out .big strong { font-size:34px; color:#b8460f; }
+
+  /* 9 timeline */
+  .timeline { position:relative; max-width:1300px; display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; padding-top:34px; }
+  .timeline::before { content:''; position:absolute; left:0; right:0; top:14px; height:4px; border-radius:2px; background:linear-gradient(90deg, var(--orange) var(--done), rgba(255,255,255,.25) var(--done)); }
+  .phase { position:relative; }
+  .phase::before { content:''; position:absolute; top:-28px; left:6px; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--ink); }
+  .phase.done::before { background:var(--orange); }
+  .phase .win-body p { font-size:14px; }
+  .phase .when { font-size:12px; font-weight:400; opacity:.9; margin-left:auto; }
+  .swimmer { position:absolute; top:-6px; left:var(--done); width:44px; transform:translateX(-50%) scaleX(-1); transition:left 1.6s cubic-bezier(.3,.8,.3,1); }
+
+  /* 10 costs */
+  .money { display:grid; grid-template-columns:1fr 1fr 1fr; gap:22px; max-width:1360px; align-items:start; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td { padding:5px 4px; border-bottom:1px dashed rgba(29,20,16,.25); vertical-align:top; }
+  td:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  tr.total td { font-weight:800; border-bottom:0; border-top:2px solid var(--ink); }
+  .chart { width:100%; height:180px; display:block; }
+  .benefits { margin:0; padding-left:18px; font-size:15px; line-height:1.5; }
+
+  /* 11 feasibility */
+  .feas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; max-width:1300px; margin-bottom:24px; }
+  .meter { height:12px; border-radius:6px; background:#eadccf; border:2px solid var(--ink); overflow:hidden; margin:8px 0 10px; }
+  .meter i { display:block; height:100%; width:0; background:var(--orange); transition:width 1.4s .3s cubic-bezier(.2,.8,.2,1); }
+  .slide.active .meter i { width:var(--v); }
+  .growth { display:flex; gap:12px; flex-wrap:wrap; max-width:1300px; }
+  .growth .g { padding:10px 14px; border-radius:12px; border:2px dashed rgba(255,255,255,.55); font-size:16px; cursor:pointer; transition:.3s; background:rgba(255,255,255,.06); }
+  .growth .g b { display:block; font-size:12px; color:var(--mint); }
+  .growth .g.on { background:var(--cream); color:var(--ink); border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); }
+  .growth .g.on b { color:var(--orange); }
+
+  /* 12 end */
+  #s11 { align-items:center; text-align:center; justify-content:flex-end; padding-bottom:10vh; pointer-events:none; }
+  #s11 > * { pointer-events:none !important; }
+  #s11 .btn { pointer-events:auto !important; }
+  #s11 h2 { margin:0 auto 10px; max-width:none; }
+
+  /* presenter view */
+  body.presenter { background:#14110f; overflow:auto; }
+  .pv { display:none; }
+  body.presenter .pv { display:grid; grid-template-columns:1.4fr 1fr; grid-template-rows:auto 1fr auto; gap:16px; min-height:100vh; padding:18px; color:#f3ece6; }
+  body.presenter > :not(.pv):not(script) { display:none !important; }
+  .pv .top { grid-column:1 / -1; display:flex; align-items:center; gap:18px; }
+  .pv .clock { font-size:64px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1; }
+  .pv .clock.warn { color:#ffb36b; } .pv .clock.over { color:#ff6b6b; }
+  .pv .budget { font-size:15px; opacity:.75; }
+  .pv .now h3 { margin:0 0 4px; font-size:30px; }
+  .pv .now .slot { font-size:15px; color:#ffb36b; margin-bottom:12px; }
+  .pv .notes { font-size:24px; line-height:1.5; white-space:pre-wrap; }
+  .pv .side { display:grid; gap:12px; align-content:start; }
+  .pv .card { border:2px solid #4a3d35; border-radius:12px; padding:12px 14px; background:#1f1a17; }
+  .pv .card small { display:block; opacity:.6; font-size:13px; margin-bottom:4px; }
+  .pv .card b { font-size:20px; }
+  .pv .ctrl { grid-column:1 / -1; display:flex; gap:10px; }
+  .pv .ctrl button { flex:1; padding:16px; font-size:20px; font-weight:800; border-radius:12px; border:2px solid #4a3d35; background:#2a231f; color:#fff; cursor:pointer; }
+  .pv .ctrl button.go { background:var(--orange); border-color:var(--orange); }
+  .pv ol { margin:0; padding-left:20px; font-size:14px; line-height:1.7; opacity:.85; }
+  .pv ol li.cur { color:#ffb36b; font-weight:700; }
+
+  @media (prefers-reduced-motion: reduce) { .slide, .slide.active { transition:opacity .3s; transform:none; } .bub, #s0 .logo { animation:none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body data-slide="0">
+<canvas id="sea" aria-hidden="true"></canvas>
+<div class="brandmark"><img src="img/logo.png" alt="">Aquazure Goldies</div>
+
+<!-- 1. TITLE ----------------------------------------------------------- -->
+<section class="slide" id="s0" aria-label="Title">
+  <img class="logo" src="img/logo.png" alt="Aquazure Goldies logo: a red and white ranchu goldfish">
+  <h1>Aquazure Goldies</h1>
+  <p class="tag">Where local meets quality.</p>
+  <p class="meta">Startup e-business proposal · WMADE 4 · <span class="todo">Your name</span></p>
+  <p class="hint">Click the water to scatter the fry · press → to dive</p>
+</section>
+
+<!-- 2. OVERVIEW -------------------------------------------------------- -->
+<section class="slide" id="s1" aria-labelledby="h1x">
+  <p class="kicker">Startup overview</p>
+  <h2 id="h1x">An online fish shop where every fish has a 3D twin.</h2>
+  <div class="grid4">
+    <div class="win"><div class="win-bar">What</div><div class="win-body"><p>A web shop for <b>fancy goldfish</b>: ranchu, oranda, ryukin and telescope. Every fish for sale is shown as its own swimming 3D model.</p></div></div>
+    <div class="win"><div class="win-bar">Who</div><div class="win-body"><p>A <b>5-year goldfish breeder</b> in Benguet. Every fish is bred and raised in our own tanks, in Baguio's cool climate that goldfish love.</p></div></div>
+    <div class="win"><div class="win-bar">For whom</div><div class="win-body"><p><b>Filipino aquarium hobbyists</b>, from first-time keepers to collectors, who buy fish online but can't see them first. Luzon first.</p></div></div>
+    <div class="win"><div class="win-bar">How</div><div class="win-body"><p>Photograph the fish → our own GPU builds its <b>3D twin</b> → it swims in the shop → it's packed with oxygen and <b>shipped live</b>.</p></div></div>
+  </div>
+</section>
+
+<!-- 3. PROBLEM --------------------------------------------------------- -->
+<section class="slide" id="s2" aria-labelledby="h2x">
+  <p class="kicker">The problem</p>
+  <h2 id="h2x">Buying a live fish online is a gamble.</h2>
+  <div class="problem">
+    <div class="win photoCompare" id="photoCmp">
+      <div class="win-bar">What buyers are shown <span class="r">Tap “turn off the LED”</span></div>
+      <div class="imgs">
+        <figure><span class="stamp">Pink LED</span><img class="led" src="img/fish1.jpg" alt="A white and orange ranchu photographed under pink aquarium light"><figcaption><b>Lighting lies.</b> Under pink LED, a white fish looks pink. Is it white or pink? You can't tell.</figcaption></figure>
+        <figure><span class="stamp">Stock photo</span><img src="img/stock_ryukin.webp" alt="A perfect red and white ryukin stock photo"><figcaption><b>Photos get reused.</b> A perfect stock photo stands in for the fish you'll actually get.</figcaption></figure>
+      </div>
+      <div class="win-body"><button class="btn quiet" id="ledBtn" type="button">Turn off the LED</button></div>
+    </div>
+    <div class="stats">
+      <div class="win"><div class="win-bar">Online selling complaints</div><div class="win-body">
+        <div class="stat"><strong data-count="28824">0</strong><span>consumer complaints filed with DTI in 2023</span></div>
+        <div class="stat"><strong data-count="42" data-suffix="%">0</strong><span>of them were about <b>online</b> transactions</span></div>
+        <p class="src">DTI Fair Trade Enforcement Bureau, reported by Philstar, 19 Mar 2024</p></div></div>
+      <div class="win"><div class="win-bar">What goes wrong with fish</div><div class="win-body"><p>Wrong colour or size on arrival · fish dead on arrival (DOA) · seller disappears after payment · no proof of what was promised.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. SOLUTION -------------------------------------------------------- -->
+<section class="slide" id="s3" aria-labelledby="h3x">
+  <p class="kicker">Our solution</p>
+  <div class="split">
+    <div>
+      <h2 id="h3x">This isn't a photo of the breed. It's the fish.</h2>
+      <ul class="ticks">
+        <li>Every listing is one real fish, with its own 3D twin built from its photos.</li>
+        <li>True colours, true size: scaled to the length we measure, so a 3-inch fish looks 3 inches.</li>
+        <li>Watch it swim before you buy. What you see is what you get.</li>
+        <li>Fixed prices, GCash/Maya/card, and a dead-on-arrival guarantee.</li>
+      </ul>
+    </div>
+    <div class="viewer"><canvas id="v1" aria-label="A 3D calico ranchu you can drag to turn around"></canvas><span class="note">Drag to turn it · scroll to zoom</span></div>
+  </div>
+</section>
+
+<!-- 5. RESEARCH -------------------------------------------------------- -->
+<section class="slide" id="s4" aria-labelledby="h4x">
+  <p class="kicker">Related research and industry references</p>
+  <h2 id="h4x">The water is warm.</h2>
+  <div class="bubbles" id="bubbles"></div>
+</section>
+
+<!-- 6. SYSTEM DESIGN / LIVE DEMO --------------------------------------- -->
+<section class="slide" id="s5" aria-labelledby="h5x">
+  <p class="kicker">Product and system design · live</p>
+  <h2 id="h5x" style="margin-bottom:18px">Dive into the shop.</h2>
+  <div class="demo">
+    <div class="device" id="device">
+      <div class="tabs" role="group" aria-label="Pages">
+        <button type="button" data-src="home.html" aria-pressed="true">Home</button>
+        <button type="button" data-src="collection.html" aria-pressed="false">Collections</button>
+        <button type="button" data-src="guides.html" aria-pressed="false">Guides</button>
+        <button type="button" data-src="about.html" aria-pressed="false">About</button>
+        <button type="button" class="grow" id="fullBtn">Full screen</button>
+      </div>
+      <div class="screen" id="screen"><iframe id="frame" title="Live Aquazure Goldies website" src="about:blank"></iframe></div>
+    </div>
+    <div class="win"><div class="win-bar">How it's built</div><div class="win-body">
+      <div class="stack"><span class="chip o">Next.js</span><span class="chip o">Supabase</span><span class="chip">Vercel</span><span class="chip">PayMongo</span><span class="chip">three.js</span><span class="chip">Hunyuan3D + Blender</span></div>
+      <ul class="feat">
+        <li><b>3D tanks</b> for every fish: filters, sale/new/featured tanks</li>
+        <li><b>Cart + checkout</b>, fish held 15 min while you pay</li>
+        <li><b>GCash, Maya, cards</b> via PayMongo; COD or meet-up</li>
+        <li><b>Live care guides</b> with tanks you can play with</li>
+        <li><b>Reviews</b> after delivery; reviewed fish join the home tank</li>
+        <li><b>Support chat</b> with auto-FAQ, favourites, email and Messenger updates</li>
+        <li><b>Admin</b>: add a fish with photos, approve its 3D twin, see sales</li>
+      </ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- 7. PIPELINE -------------------------------------------------------- -->
+<section class="slide" id="s6" aria-labelledby="h6x">
+  <p class="kicker">How a fish becomes a 3D twin</p>
+  <h2 id="h6x" style="margin-bottom:18px">Photo in. Swimming fish out.</h2>
+  <div class="steps" id="steps">
+    <div class="step"><b>1 · Admin</b>Uploads the fish's photos</div><span class="arrow">→</span>
+    <div class="step"><b>2 · Our GPU</b>Hunyuan3D-2 builds the model, free, on an RTX 5070</div><span class="arrow">→</span>
+    <div class="step"><b>3 · Blender, automatic</b>Faces it forward, sizes it, splits the twin tail</div><span class="arrow">→</span>
+    <div class="step"><b>4 · Admin approves</b>One click</div><span class="arrow">→</span>
+    <div class="step"><b>5 · Live</b>It swims in the shop</div>
+  </div>
+  <div class="split" style="grid-template-columns:1.2fr 1fr">
+    <div class="viewer"><canvas id="v2" aria-label="The 3D ranchu before and after the automatic tail fix"></canvas><div class="scan" id="scan"></div><span class="note" id="v2note">Straight from the AI: one flat tail</span></div>
+    <div>
+      <p class="lead">AI 3D tools give a ranchu one flat tail. Real fancy goldfish have a <b style="color:#ffd9a8">twin tail</b> that opens like a book. Our script finds the tail and splits it, by itself, for every new fish.</p>
+      <div class="toggle"><button class="btn" id="fixBtn" type="button">Run the tail fix</button><button class="btn quiet" id="undoBtn" type="button">Show the raw AI model</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. BUSINESS MODEL -------------------------------------------------- -->
+<section class="slide" id="s7" aria-labelledby="h7x">
+  <p class="kicker">Business model</p>
+  <h2 id="h7x" style="margin-bottom:20px">We breed it, we sell it, we ship it.</h2>
+  <div class="model">
+    <div class="win"><div class="win-bar">How we make money</div><div class="win-body streams">
+      <div class="stream"><span class="tag">NOW</span><p><b>Fish sales.</b> Fixed prices, one listing per real fish, from budget juveniles to show-grade adults. We breed our own stock, so there's no supplier cost.</p></div>
+      <div class="stream"><span class="tag">NOW</span><p><b>Packing and shipping fee.</b> Oxygenated double bags and insulated boxes, charged at cost plus handling.</p></div>
+      <div class="stream"><span class="tag later">LATER</span><p><b>Breeder marketplace.</b> Other local breeders list fish with our 3D twins; we take a commission per sale.</p></div>
+      <div class="stream"><span class="tag later">LATER</span><p><b>Care supplies.</b> Food, water treatment and starter kits for new keepers.</p></div>
+      <p style="margin-top:6px;font-size:15px"><b>Channels:</b> the website, plus Facebook and TikTok videos of the 3D fish that link straight to each fish's page.</p>
+    </div></div>
+    <div class="win calc"><div class="win-bar">Try it: a month of sales</div><div class="win-body">
+      <label for="cFish">Fish sold / month <input id="cFish" type="range" min="1" max="40" value="5"><output id="oFish"></output></label>
+      <label for="cPrice">Average price <input id="cPrice" type="range" min="300" max="6000" step="100" value="1500"><output id="oPrice"></output></label>
+      <div class="out">
+        <div><small>Sales</small><strong id="oSales"></strong></div>
+        <div><small>Payment fees (~<span id="oRate"></span>)</small><strong id="oFees"></strong></div>
+        <div><small>Monthly running costs</small><strong id="oCost"></strong></div>
+        <div><small>Per year (×12)</small><strong id="oYear"></strong></div>
+        <div class="big"><small>Left over each month</small><strong id="oNet"></strong></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<!-- 9. DEVELOPMENT PLAN ------------------------------------------------ -->
+<section class="slide" id="s8" aria-labelledby="h8x">
+  <p class="kicker">Development plan</p>
+  <h2 id="h8x" style="margin-bottom:30px">From mockup to launch.</h2>
+  <div class="timeline" id="timeline" style="--done:0%"></div>
+</section>
+
+<!-- 10. COST AND BENEFIT ----------------------------------------------- -->
+<section class="slide" id="s9" aria-labelledby="h9x">
+  <p class="kicker">Cost and benefit analysis</p>
+  <h2 id="h9x" style="margin-bottom:20px">Small costs. Clear payback.</h2>
+  <div class="money">
+    <div class="win"><div class="win-bar">Start-up costs <span class="r">one time</span></div><div class="win-body"><table id="tStart"></table></div></div>
+    <div class="win"><div class="win-bar">Running costs <span class="r">per month</span></div><div class="win-body"><table id="tMonth"></table></div></div>
+    <div class="win"><div class="win-bar">Payback</div><div class="win-body">
+      <svg class="chart" id="chart" viewBox="0 0 320 180" role="img" aria-label="Running total over the first 12 months"></svg>
+      <p id="payback" style="font-size:15px;margin:6px 0 10px"></p>
+      <ul class="benefits"><li><b>Buyers:</b> no surprises, a fish they've already seen swim.</li><li><b>Us:</b> fewer disputes and refunds; sell beyond Baguio.</li><li><b>Local hobby:</b> Filipino-bred quality, easy to find.</li></ul>
+    </div></div>
+  </div>
+</section>
+
+<!-- 11. FEASIBILITY ---------------------------------------------------- -->
+<section class="slide" id="s10" aria-labelledby="h10x">
+  <p class="kicker">Feasibility and sustainability</p>
+  <h2 id="h10x" style="margin-bottom:22px">It already swims.</h2>
+  <div class="feas">
+    <div class="win"><div class="win-bar">Technical</div><div class="win-body"><div class="meter"><i style="--v:85%"></i></div><p>The 3D pipeline and the shop you just saw <b>already run</b>. Free tools, our own GPU, a proven web stack.</p></div></div>
+    <div class="win"><div class="win-bar">Financial</div><div class="win-body"><div class="meter"><i style="--v:75%"></i></div><p><b>Low fixed costs.</b> We breed our own stock, 3D models cost only electricity, and hosting starts free.</p></div></div>
+    <div class="win"><div class="win-bar">Market</div><div class="win-body"><div class="meter"><i style="--v:70%"></i></div><p>PH e-commerce is growing fast, and buyers want <b>proof</b> before paying. A 3D twin is proof.</p></div></div>
+  </div>
+  <p class="lead" style="margin-bottom:12px">Grow the tank (tap each step):</p>
+  <div class="growth" id="growth">
+    <div class="g" data-n="2"><b>Year 1</b>More breeding tanks</div>
+    <div class="g" data-n="4"><b>Year 2</b>Breeder marketplace</div>
+    <div class="g" data-n="6"><b>Year 2</b>Care supplies shop</div>
+    <div class="g" data-n="8"><b>Year 3</b>Mobile app + AR “see it in your tank”</div>
+    <div class="g" data-n="10"><b>Year 3+</b>Visayas & Mindanao shipping, export</div>
+  </div>
+</section>
+
+<!-- 12. THANK YOU ------------------------------------------------------ -->
+<section class="slide" id="s11" aria-labelledby="h11x">
+  <h2 id="h11x">Questions?</h2>
+  <p class="lead" style="margin:0 auto 18px">Click the water to feed them while we talk.</p>
+  <a class="btn" href="home.html" target="_blank" rel="noopener">Open the shop</a>
+</section>
+
+<nav class="gauge" id="gauge" aria-label="Slides"></nav>
+<div class="depth" id="depthBox"><b id="depthM">0 m</b><span id="depthName"></span></div>
+
+<!-- presenter view (pitch.html?presenter) -->
+<div class="pv" id="pv">
+  <div class="top"><div><div class="clock" id="pvClock">0:00</div><div class="budget">Target 7–10 min · press T to restart the clock</div></div></div>
+  <div class="now"><h3 id="pvTitle"></h3><div class="slot" id="pvSlot"></div><div class="notes" id="pvNotes"></div></div>
+  <div class="side">
+    <div class="card"><small>Next</small><b id="pvNext"></b></div>
+    <div class="card"><small>All slides</small><ol id="pvList"></ol></div>
+  </div>
+  <div class="ctrl"><button type="button" id="pvPrev">← Back</button><button type="button" class="go" id="pvGo">Next →</button></div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { loadModels, Fish, personality } from './fishkit.js';
+
+/* =====================================================================================
+   YOUR NUMBERS. Put your real prices and costs here (null = not given yet, shows as a dashed orange box).
+   ===================================================================================== */
+const MONEY = {
+  fishPerMonth: null,          // e.g. 5
+  avgPrice: null,              // e.g. 1500 (₱)
+  paymentFee: 0.025,           // PayMongo GCash rate 2.5% (developers.paymongo.com, fees & rates); change if you mostly use COD/meet-up
+  startup: [
+    ['Breeding tanks, filters, air pumps', null],
+    ['PC with RTX 5070 for 3D models (already owned)', null],
+    ['Domain name, 1 year', null],
+    ['DTI business name registration', null],
+    ["Mayor's permit, barangay clearance, BIR", null],
+    ['Starter packing supplies (bags, oxygen, boxes)', null],
+  ],
+  monthly: [
+    ['Website hosting + database', null],
+    ['Electricity (tanks + PC)', null],
+    ['Fish food + water treatment', null],
+    ['Packing materials', null],
+    ['Facebook / TikTok ads', null],
+  ],
+};
+
+/* the script you say on each slide (also shown in the presenter view), and its time slot in seconds */
+const SLIDES = [
+  { name: 'Surface', t: 30, notes: `Good morning. I'm [name], and for five years I've been breeding fancy goldfish here in Benguet.\n\nThis is Aquazure Goldies: where local meets quality.\n\nEverything you'll see today runs live in the browser. Even these slides are part of the website. Let's dive in.` },
+  { name: 'The startup', t: 45, notes: `Aquazure Goldies is an online shop for fancy goldfish: ranchu, oranda, ryukin and telescope.\n\nEvery fish we sell is bred and raised in our own tanks, in Baguio's cool climate.\n\nOur market is Filipino hobbyists, from first-time keepers to collectors, starting with Luzon.\n\nThe big idea: every fish for sale gets its own 3D twin.` },
+  { name: 'The problem', t: 60, notes: `Today, most fish are sold in Facebook groups, and buying one is a gamble.\n\n(Click "Turn off the LED".) Under pink aquarium light a white fish looks pink. And many sellers post stock photos instead of the real fish.\n\nIt's a wider problem too: in 2023, DTI received almost 29,000 consumer complaints, and 42% were about online transactions.\n\nFor live fish it's worse: wrong colour, dead on arrival, or the seller disappears.` },
+  { name: 'Our solution', t: 45, notes: `Our answer: don't show a photo of the breed. Show the fish.\n\n(Drag the fish around.) This is a real calico ranchu, turned into a 3D model from its photos. Its colours, its shape, and its size match the real fish.\n\nYou can watch it swim before you buy. What you see is what you get.` },
+  { name: 'Research', t: 50, notes: `(Click the bubbles one by one.)\n\nThe Philippines' digital economy is projected to reach 36 billion US dollars in 2025, and it was Southeast Asia's fastest-growing in 2024.\n\nThe global ornamental fish market is about 6.7 billion dollars and growing.\n\nThe Philippines is already among the top ornamental fish exporters, and goldfish are mostly bred by backyard breeders like us.\n\nAnd 3D product views work: one pet-product brand saw 40% more orders and 5% fewer returns after adding 3D.` },
+  { name: 'Live demo', t: 100, notes: `This is the working prototype.\n\nHOME: the whole page is an aquarium. (Click the water.) The fish come and eat. Each fish has its own personality, not one per breed.\n\nCOLLECTIONS: (switch tab) sale, new and featured tanks. Click a fish and its card opens right beside it. Filter by breed and every fish gets its own cube tank.\n\nGUIDES: care guides with live tanks. (Drag the water-change slider) the water turns green and the fish slow down.\n\nUnder the hood: Next.js, Supabase, Vercel, PayMongo for GCash and Maya.` },
+  { name: 'Photo to 3D twin', t: 50, notes: `How does a fish get its twin?\n\nI upload photos. Our own GPU runs Hunyuan3D, a free AI model, and builds the 3D fish.\n\nBut AI gives a ranchu one flat tail. (Click "Run the tail fix".) Our Blender script finds the tail and splits it into the twin tail a real ranchu has. Automatically, for every fish.\n\nThen I approve it, and it's live. No 3D artist, no paid software.` },
+  { name: 'Business model', t: 50, notes: `We make money by selling fish at fixed prices, plus a packing and shipping fee.\n\nWe breed our own stock, so there's no supplier cost, and the 3D models only cost electricity.\n\n(Move the sliders.) For example, at [x] fish a month at about [price] each, after payment fees and running costs, we keep [net] a month.\n\nLater: a marketplace for other local breeders, and care supplies.` },
+  { name: 'Development plan', t: 35, notes: `Planning, mockups and the 3D pipeline are done; you've just seen them.\n\nNext is building the real site, then payments, shipping and DTI/BIR registration, then a soft launch to local hobbyists before going wider.` },
+  { name: 'Cost & benefit', t: 50, notes: `Start-up costs are small because I already have the tanks and the PC.\n\nRunning costs are mostly hosting, electricity, food and packing.\n\n(Point at the chart.) We earn back the start-up cost in about [n] months.\n\nThe benefits: buyers get no surprises, we get fewer disputes, and local breeders reach the whole country.` },
+  { name: 'Feasibility', t: 40, notes: `Is it feasible? Technically, it already runs. Financially, fixed costs are low and we own the stock. And the market is growing and wants proof before paying.\n\n(Tap the growth steps.) To grow: more tanks, a breeder marketplace, supplies, a mobile app with AR, and shipping nationwide.` },
+  { name: 'Q&A', t: 20, notes: `Thank you. Salamat po!\n\nI'm happy to take questions. (Feed the fish while you listen.)` },
+];
+
+/* research bubbles: one strong number each, click for the full citation */
+const SOURCES = [
+  { big: '$36B', small: 'PH digital economy, 2025 (+16%)', s: 210, x: 2, y: 4, cite: 'Google, Temasek & Bain & Company (2025). e-Conomy SEA 2025: Philippines report.', url: 'https://services.google.com/fh/files/misc/philippines_e_conomy_sea_2025_report.pdf' },
+  { big: '#1', small: 'fastest-growing internet economy in SEA, 2024', s: 170, x: 20, y: 46, cite: 'Department of Trade and Industry (2024). PH reclaims title as Southeast Asia\'s fastest-growing internet economy.', url: 'https://dti.gov.ph/news/ph-reclaims-title-as-southeast-asias-fastest-growing-internet-economy' },
+  { big: '42%', small: 'of 28,824 DTI complaints (2023) were online', s: 190, x: 33, y: 2, cite: 'Philstar (19 Mar 2024). Consumer complaints rise in 2023 – DTI.', url: 'https://www.philstar.com/business/2024/03/19/2341515/consumer-complaints-rise-2023-dti' },
+  { big: '$6.7B', small: 'global ornamental fish market, 2024 → $12B by 2033', s: 220, x: 50, y: 34, cite: 'IMARC Group (2025). Ornamental Fish Market: Global Industry Trends, Share, Size, Growth, Opportunity and Forecast 2025–2033.', url: 'https://imarcgroup.com/ornamental-fish-market' },
+  { big: 'Top', small: 'PH among the largest ornamental fish exporters', s: 165, x: 69, y: 0, cite: 'DA-National Fisheries Research and Development Institute (23 Jul 2024). Advancing ornamental fishkeeping industry through research and development.', url: 'https://nfrdi.da.gov.ph/2024/07/23/feature-advancing-ornamental-fishkeeping-industry-through-research-and-development/' },
+  { big: '+40%', small: 'orders after adding 3D product views (and 5% fewer returns)', s: 185, x: 76, y: 44, cite: 'Shopify Plus (n.d.). Gunner Kennels case study: 3D/AR on product pages.', url: 'https://www.shopify.com/case-studies/gunner-kennels' },
+];
+
+/* development phases (proposed: change the weeks to your real plan) */
+const PLAN = [
+  { name: 'Planning & mockups', when: 'Done', done: true, text: 'Features, look and feel, 3D catalog, home aquarium, guides.' },
+  { name: '3D fish pipeline', when: 'Done', done: true, text: 'Hunyuan3D on our GPU + automatic Blender tail fix.' },
+  { name: 'Build the real site', when: '6 weeks', text: 'Next.js + Supabase: listings, accounts, cart, admin, reviews.' },
+  { name: 'Payments & shipping', when: '2 weeks', text: 'PayMongo (GCash, Maya, cards), COD, courier, packing tests. DTI + BIR registration.' },
+  { name: 'Soft launch', when: '2 weeks', text: 'Baguio/Benguet hobbyists first; fix what they find.' },
+  { name: 'Grow', when: 'Month 4+', text: 'Luzon-wide shipping, ads, then the breeder marketplace.' },
+];
+
+/* ===================================================================================== presenter view */
+const isPresenter = new URLSearchParams(location.search).has('presenter') || location.hash === '#presenter';   // #presenter works on shared links too
+const ch = new BroadcastChannel('aquazure-pitch');
+const fmtT = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const slotOf = (i) => { let a = 0; for (let k = 0; k < i; k++) a += SLIDES[k].t; return [a, a + SLIDES[i].t]; };
+if (isPresenter) {
+  document.body.classList.add('presenter');
+  let cur = 0, started = Date.now();
+  const list = document.getElementById('pvList');
+  list.innerHTML = SLIDES.map((s, i) => `<li>${s.name} <span style="opacity:.6">(${fmtT(slotOf(i)[0])})</span></li>`).join('');
+  const show = () => {
+    const s = SLIDES[cur], [a, b] = slotOf(cur);
+    document.getElementById('pvTitle').textContent = `${cur + 1}. ${s.name}`;
+    document.getElementById('pvSlot').textContent = `Aim to be here from ${fmtT(a)} to ${fmtT(b)}`;
+    document.getElementById('pvNotes').textContent = s.notes;
+    document.getElementById('pvNext').textContent = SLIDES[cur + 1] ? `${cur + 2}. ${SLIDES[cur + 1].name}` : 'End';
+    [...list.children].forEach((li, i) => li.classList.toggle('cur', i === cur));
+  };
+  ch.onmessage = (e) => { if (e.data.type === 'state') { cur = e.data.i; if (e.data.started) started = e.data.started; show(); } };
+  ch.postMessage({ type: 'hello' });
+  document.getElementById('pvGo').onclick = () => ch.postMessage({ type: 'go', i: Math.min(SLIDES.length - 1, cur + 1) });
+  document.getElementById('pvPrev').onclick = () => ch.postMessage({ type: 'go', i: Math.max(0, cur - 1) });
+  addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); document.getElementById('pvGo').click(); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); document.getElementById('pvPrev').click(); }
+    if (e.key.toLowerCase() === 't') { started = Date.now(); ch.postMessage({ type: 'clock', started }); }
+  });
+  setInterval(() => {
+    const el = document.getElementById('pvClock'), s = (Date.now() - started) / 1000; el.textContent = fmtT(s);
+    el.className = 'clock' + (s > 600 ? ' over' : s > 510 ? ' warn' : '');
+  }, 250);
+  show();
+  throw 0;   // the presenter window stops here: no 3D
+}
+
+/* ===================================================================================== the sea */
+const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
+const PR = Math.min(devicePixelRatio, 1.5);
+const canvas = document.getElementById('sea');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+renderer.setPixelRatio(PR); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 80); camera.position.set(0, 0, 10);
+scene.add(new THREE.HemisphereLight('#bfeff0', '#2a2418', 1.0));
+const sun = new THREE.DirectionalLight('#fff4e0', 2.2); sun.position.set(-3, 10, 5); scene.add(sun);
+scene.fog = new THREE.Fog('#1a5a66', 14, 34);
+
+const CAUSTIC = `
+  float caustic(vec2 p, float t) {
+    vec2 i = p; float c = 1.0; float inten = 0.005;
+    for (int n = 0; n < 4; n++) { float tt = t * (1.0 - (3.5 / float(n + 1)));
+      i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+      c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
+    c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
+  }`;
+const SHAFTS = `
+  float shafts(vec2 p, float t) {
+    vec2 src = vec2(-6.0 + sin(t * 0.05) * 2.0, 22.0);
+    float a = atan(p.x - src.x, src.y - p.y);
+    float s = 0.5 + 0.5 * sin(a * 21.0 + sin(a * 6.0 + t * 0.21) * 2.4 + t * 0.12);
+    s *= 0.5 + 0.5 * sin(a * 37.0 - t * 0.17 + sin(a * 11.0 - t * 0.13) * 1.7);
+    s = pow(s, 2.2); s *= 0.55 + 0.45 * sin(t * 0.4 + a * 9.0); return s;
+  }`;
+// the water column: the deeper the slide, the darker and bluer, and the weaker the light from above
+const waterU = { uT: { value: 0 }, uDepth: { value: 0 } };
+const back = new THREE.Mesh(new THREE.PlaneGeometry(90, 44), new THREE.ShaderMaterial({ depthWrite: false, fog: false, uniforms: waterU,
+  vertexShader: 'varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }',
+  fragmentShader: `uniform float uT; uniform float uDepth; varying vec3 vW; ${CAUSTIC} ${SHAFTS}
+    void main(){
+      float h = smoothstep(-11.0, 10.0, vW.y);
+      vec3 top = mix(vec3(0.27, 0.64, 0.68), vec3(0.05, 0.16, 0.30), uDepth);
+      vec3 deep = mix(vec3(0.07, 0.30, 0.36), vec3(0.01, 0.03, 0.09), uDepth);
+      vec3 col = mix(deep, top, pow(h, 1.5));
+      float lit = pow(1.0 - uDepth, 1.4);
+      col += top * 0.4 * smoothstep(5.0, 10.0, vW.y) * lit;
+      col += vec3(0.9, 1.0, 0.95) * caustic(mod(vW.xy * vec2(0.22, 0.6), 6.2831) - 250.0, uT * 0.8) * 0.12 * smoothstep(6.0, 10.0, vW.y) * lit;
+      col += vec3(0.85, 0.97, 0.92) * shafts(vW.xy, uT * 2.5) * (0.10 + 0.26 * lit) * smoothstep(-9.0, 8.0, vW.y);
+      gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
+    }` }));
+back.position.z = -16; scene.add(back);
+
+// suspended specks; while diving they rush upward past you
+const speckTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+const NS = 900, sp = new Float32Array(NS * 3), sseed = new Float32Array(NS);
+for (let i = 0; i < NS; i++) { sp[i * 3] = (Math.random() * 2 - 1) * 14; sp[i * 3 + 1] = Math.random() * 12 - 6; sp[i * 3 + 2] = -12 + Math.random() * 18; sseed[i] = Math.random() * 100; }
+const speckGeo = new THREE.BufferGeometry(); speckGeo.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const specks = new THREE.Points(speckGeo, new THREE.PointsMaterial({ map: speckTex, color: '#eef8f2', size: 0.045, transparent: true, opacity: 0.6, depthWrite: false }));
+specks.frustumCulled = false; scene.add(specks);
+
+/* ===================================================================================== fry school (forms words) */
+const NF = 900;
+const fryGeo = (() => {
+  const body = new THREE.SphereGeometry(0.5, 10, 8); body.scale(0.34, 0.42, 1);
+  const tail = new THREE.ConeGeometry(0.28, 0.5, 3); tail.rotateX(-Math.PI / 2); tail.translate(0, 0, -0.62); tail.scale(0.25, 1, 1);
+  const g = mergeGeometries([body.toNonIndexed(), tail.toNonIndexed()]); g.scale(0.11, 0.11, 0.11); g.computeVertexNormals(); return g;
+})();
+const fry = new THREE.InstancedMesh(fryGeo, new THREE.MeshStandardMaterial({ roughness: 0.35, metalness: 0.1 }), NF);
+fry.instanceMatrix.setUsage(THREE.DynamicDrawUsage); fry.frustumCulled = false; scene.add(fry);
+const FRY_COLS = ['#f46a25', '#ff8a3d', '#e94f1b', '#ffffff', '#ffb36b', '#d63b12'];
+const fryS = Array.from({ length: NF }, (_, i) => {
+  fry.setColorAt(i, new THREE.Color(FRY_COLS[i % FRY_COLS.length]));
+  return { p: new THREE.Vector3((Math.random() * 2 - 1) * 8, (Math.random() * 2 - 1) * 4, -3 - Math.random() * 3), v: new THREE.Vector3(), target: null,
+    orb: new THREE.Vector3().randomDirection().multiplyScalar(0.6 + Math.random() * 1.2), sp: 0.4 + Math.random() * 0.8, ph: Math.random() * 6 };
+});
+fry.instanceColor.needsUpdate = true;
+function wordPoints(text, centerY, width, z) {
+  const c = document.createElement('canvas'); c.width = 900; c.height = 200; const g = c.getContext('2d');
+  g.font = '800 170px "Bricolage Grotesque"'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, 450, 108);
+  const d = g.getImageData(0, 0, 900, 200).data;
+  // pick the grid spacing so there is about one fry per dot: an even, readable pattern of fish making each letter
+  let step = 3, pts = [];
+  for (; step < 20; step += 0.5) {
+    pts = [];
+    for (let y = step / 2; y < 200; y += step) for (let x = step / 2; x < 900; x += step) if (d[(Math.floor(y) * 900 + Math.floor(x)) * 4 + 3] > 128) pts.push(new THREE.Vector3((x / 900 - 0.5) * width, centerY + (0.5 - y / 200) * width * (200 / 900), z));
+    if (pts.length <= NF * 0.94) break;
+  }
+  return pts;
+}
+let fryMode = 'free', fryAnchor = new THREE.Vector3(-4, 1, -4);
+function fryForm(text, y, w) {
+  const pts = wordPoints(text, y, w, -2.5);
+  fryS.forEach((f, i) => { f.target = i < pts.length ? pts[i].clone().add(new THREE.Vector3((Math.random() - .5) * .03, (Math.random() - .5) * .03, (Math.random() - .5) * .15)) : null; });   // spare fry (more fry than dots) keep schooling around the word
+  fryMode = 'form';
+}
+function fryFree(anchor) { fryMode = 'free'; fryAnchor.copy(anchor); fryS.forEach((f) => { f.target = null; }); }
+function fryScatter(at) { fryS.forEach((f) => { const away = f.p.clone().sub(at); const d = Math.max(0.3, away.length()); f.v.addScaledVector(away.normalize(), 7 / d); }); }
+const dummy = new THREE.Object3D(), look = new THREE.Vector3();
+function stepFry(t, dt) {
+  for (let i = 0; i < NF; i++) {
+    const f = fryS[i];
+    let goal;
+    if (fryMode === 'form' && f.target) goal = f.target;
+    else if (fryMode === 'form') { const a = t * f.sp * 0.6 + f.ph; goal = look.set(Math.cos(a) * 6, 2 + Math.sin(a * 1.3) * 1.6, -4 + Math.sin(a) * 1.5); }
+    else { const a = t * f.sp * 0.7 + f.ph; goal = look.set(Math.cos(a) * f.orb.x * 1.6 + fryAnchor.x, Math.sin(a * 1.3) * f.orb.y * 0.9 + fryAnchor.y, Math.sin(a) * f.orb.z + fryAnchor.z); }
+    const k = fryMode === 'form' ? 5 : 2.2;
+    f.v.addScaledVector(goal.clone().sub(f.p), k * dt).multiplyScalar(1 - Math.min(0.9, dt * (fryMode === 'form' ? 3.2 : 1.4)));
+    const jit = fryMode === 'form' && f.target ? 0.0015 : 0.02;   // in a letter they only shiver; free fry wander
+    f.v.x += Math.sin(t * 3 + f.ph) * jit; f.v.y += Math.cos(t * 2.3 + f.ph) * jit * 0.75;
+    f.p.addScaledVector(f.v, dt * MOTION);
+    dummy.position.copy(f.p);
+    const settled = fryMode === 'form' && f.target && f.p.distanceToSquared(f.target) < 0.04;
+    const dir = settled ? look.set(1, 0, 0.15) : f.v.lengthSq() > 1e-4 ? f.v : look.set(1, 0, 0);
+    dummy.lookAt(f.p.x + dir.x, f.p.y + dir.y, f.p.z + dir.z);
+    dummy.rotateY(Math.sin(t * 14 + f.ph) * 0.25 * Math.min(1, 0.3 + f.v.length()));
+    dummy.updateMatrix(); fry.setMatrixAt(i, dummy.matrix);
+  }
+  fry.instanceMatrix.needsUpdate = true;
+}
+
+/* ===================================================================================== real fish (swim behind the slides, eat at the end) */
+await document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {});
+await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' });
+const BIG = [['oranda', 401, 4.6], ['calico', 402, 4], ['ranchu', 403, 3.6], ['ryukin', 404, 3.8], ['ranchu', 405, 2.8]].map(([m, id, inches]) => {
+  const fish = new Fish(m, id), P = personality(id), scale = inches * 0.3; fish.group.scale.setScalar(scale); scene.add(fish.group);
+  return { fish, P, scale, wave: P.a, vel: new THREE.Vector3(), goal: null, goalAt: 0, target: null, foodCheck: 0, glideUntil: 0, gulp: 0,
+    pos: new THREE.Vector3((Math.random() * 2 - 1) * 6, (Math.random() * 2 - 1) * 2.5, -6 + Math.random() * 3) };
+});
+const FOOD_GEO = new THREE.IcosahedronGeometry(0.06, 1), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#b5652b', roughness: 0.7 });
+const food = [];
+const B = { x: 7, y: 3.6, zb: -7, zf: 1.5 };
+let feeding = false;
+function stepBig(t, dt) {
+  const fwd = new THREE.Vector3(), tmp = new THREE.Vector3();
+  for (const s of BIG) {
+    const P = s.P, rx = B.x, gliding = t < s.glideUntil;
+    if (s.target && s.target.dead) s.target = null;
+    if (feeding && !s.target && !gliding && food.length && t > s.foodCheck) {
+      s.foodCheck = t + 0.3 + Math.random() * 1.5;
+      if (Math.random() < 0.4 + P.curious * 0.5) { let best = null, bd = 1e9; for (const f of food) if (!f.dead) { const d = f.pos.distanceTo(s.pos); if (d < bd) { bd = d; best = f; } } s.target = best; }
+    }
+    let goal = null, speed = 0, face = null;
+    if (s.target) {
+      face = fwd.subVectors(s.target.pos, s.pos); const dist = face.length(); face.divideScalar(dist || 1);
+      goal = tmp.copy(s.target.pos).addScaledVector(face, -0.45 * s.scale); speed = 1.9 + P.pace;
+      if (dist < 0.5 * s.scale + 0.16) { s.target.dead = true; s.target = null; face = null; s.gulp = 1; s.glideUntil = t + 1 + Math.random() * 2.5; goal = null; }
+    } else if (!gliding) {
+      if (!s.goal || t > s.goalAt || s.pos.distanceTo(s.goal) < 0.3) {
+        const front = feeding ? 0.6 : 0;   // at the end they come closer
+        s.goal = new THREE.Vector3((Math.random() * 2 - 1) * rx, (Math.random() * 2 - 1) * B.y * 0.8, THREE.MathUtils.lerp(B.zb, B.zf - 2, Math.random() * 0.7 + front * 0.3));
+        s.goalAt = t + 3 + Math.random() * 7;
+      }
+      goal = s.goal; speed = 0.7 * P.pace;
+    }
+    let want;
+    if (!goal) want = tmp.copy(s.vel).multiplyScalar(0.15);
+    else { want = tmp.subVectors(goal, s.pos); const d = want.length(); if (d > 1e-4) want.multiplyScalar(Math.min(speed, d * 1.6) / d); }
+    s.vel.lerp(want, Math.min(1, dt * (!goal ? 0.7 : s.target ? 3 : 1.5)));
+    s.pos.addScaledVector(s.vel, dt * MOTION);
+    s.pos.set(THREE.MathUtils.clamp(s.pos.x, -rx - 2, rx + 2), THREE.MathUtils.clamp(s.pos.y, -B.y, B.y), THREE.MathUtils.clamp(s.pos.z, B.zb, B.zf));
+    const g = s.fish.group; g.position.copy(s.pos);
+    const hv = Math.hypot(s.vel.x, s.vel.z), head = face ? Math.atan2(-face.z, face.x) : hv > 0.08 && goal ? Math.atan2(-s.vel.z, s.vel.x) : null;
+    if (head !== null) { let df = head - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += THREE.MathUtils.clamp(df * dt * 3, -3 * dt, 3 * dt); }
+    g.rotation.z += (THREE.MathUtils.clamp(Math.atan2(s.vel.y, Math.max(hv, 0.15)) * 0.7, -0.5, 0.5) + P.tilt - g.rotation.z) * Math.min(1, dt * 2);
+    const effort = !goal ? 0.15 : THREE.MathUtils.clamp(0.5 + s.vel.length() * 0.9, 0.5, 1.8);
+    s.wave += dt * P.beat * 6.283 * (0.45 + effort * 0.55) * MOTION; s.fish.update(s.wave, 0.045 * P.wiggle * effort);
+    s.gulp = Math.max(0, s.gulp - dt * 4); g.scale.setScalar(s.scale * (1 + Math.sin(s.gulp * Math.PI) * 0.06));
+  }
+  for (const f of food) { if (!f.dead) { if (f.pos.y > -B.y - 0.5) f.pos.y -= f.sink * dt * MOTION; f.pos.x += Math.sin(t * 2 + f.ph) * 0.003; if (t - f.born > 14) f.dead = true; } f.m.position.copy(f.pos); }
+  for (let i = food.length - 1; i >= 0; i--) if (food[i].dead) { scene.remove(food[i].m); food.splice(i, 1); }
+}
+
+/* ===================================================================================== little 3D viewers inside slides */
+const draco = new DRACOLoader(); draco.setDecoderPath(new URL('draco/', import.meta.url).href);   // bundled copy of three.js's decoder (works offline and online)
+const gl = new GLTFLoader(); gl.setDRACOLoader(draco);
+class Viewer {
+  constructor(cv) {
+    this.cv = cv; this.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); this.r.setPixelRatio(PR); this.r.toneMapping = THREE.ACESFilmicToneMapping;
+    this.scene = new THREE.Scene(); this.scene.environment = new THREE.PMREMGenerator(this.r).fromScene(new RoomEnvironment(this.r), 0.04).texture;   // each canvas needs its own
+    this.scene.add(new THREE.HemisphereLight('#ffffff', '#3a2a18', 1.2)); const d = new THREE.DirectionalLight('#fff', 2); d.position.set(2, 4, 3); this.scene.add(d);
+    this.cam = new THREE.PerspectiveCamera(30, 4 / 3, 0.05, 50); this.cam.position.set(0.6, 0.35, 2.4);
+    this.ctl = new OrbitControls(this.cam, cv); this.ctl.enableDamping = true; this.ctl.autoRotate = true; this.ctl.autoRotateSpeed = 1.6; this.ctl.minDistance = 1; this.ctl.maxDistance = 5;
+    this.on = false; this.objs = {};
+  }
+  add(name, obj) { this.objs[name] = obj; this.scene.add(obj); }
+  frame() { if (!this.on) return; const w = this.cv.clientWidth, h = this.cv.clientHeight; if (this.cv.width !== Math.round(w * PR)) { this.r.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); } this.ctl.update(); this.r.render(this.scene, this.cam); }
+}
+// the "fit to 1 unit, centred" wrapper used for raw and fixed models alike
+function fitted(sceneObj) { const g = new THREE.Group(), o = sceneObj.clone(true), b = new THREE.Box3().setFromObject(o), s = b.getSize(new THREE.Vector3()), c = b.getCenter(new THREE.Vector3()), k = 1 / Math.max(s.x, s.y, s.z);
+  o.scale.multiplyScalar(k); o.position.sub(c.multiplyScalar(k)); g.add(o); o.traverse((m) => { if (m.isMesh && m.geometry.attributes.color) { m.geometry.deleteAttribute('color'); m.material.vertexColors = false; } }); return g; }
+const v1 = new Viewer(document.getElementById('v1'));
+const solo = new Fish('calico', 77); v1.add('fish', solo.group);
+const v2 = new Viewer(document.getElementById('v2'));
+const [rawG, fixG] = await Promise.all([gl.loadAsync('models/ranchu_original.glb.wasm'), gl.loadAsync('models/ranchu_test.glb.wasm')]);
+const raw = fitted(rawG.scene), fixed = fitted(fixG.scene); fixed.visible = false; v2.add('raw', raw); v2.add('fixed', fixed);
+
+/* ===================================================================================== slides */
+const slides = [...document.querySelectorAll('.slide')];
+const gauge = document.getElementById('gauge');
+const DEPTHS = SLIDES.map((_, i) => Math.round((i / (SLIDES.length - 1)) * 60));
+gauge.innerHTML = SLIDES.map((s, i) => `<button type="button" data-i="${i}" aria-label="${i + 1}. ${s.name}"><span>${s.name}</span><i></i></button>`).join('');
+gauge.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(+b.dataset.i); });
+let cur = -1, depthTarget = 0, diveBoost = 0, startedAt = 0;
+function go(i) {
+  i = THREE.MathUtils.clamp(i, 0, slides.length - 1); if (i === cur) return;
+  const down = i > cur, prev = cur; cur = i;
+  slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('above', k < i); s.setAttribute('aria-hidden', String(k !== i)); s.inert = k !== i; });
+  [...gauge.children].forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+  document.body.dataset.slide = i;
+  depthTarget = i / (slides.length - 1); diveBoost = down ? 1 : -1;
+  document.getElementById('depthM').textContent = `−${DEPTHS[i]} m`; document.getElementById('depthName').textContent = SLIDES[i].name;
+  if (!startedAt && i > 0) startedAt = Date.now();
+  onLeave(prev); onEnter(i);
+  if (location.hash !== `#${i + 1}`) history.replaceState(null, '', `#${i + 1}`);
+  ch.postMessage({ type: 'state', i, started: startedAt });
+}
+ch.onmessage = (e) => { if (e.data.type === 'go') go(e.data.i); if (e.data.type === 'hello') ch.postMessage({ type: 'state', i: cur, started: startedAt }); if (e.data.type === 'clock') startedAt = e.data.started; };
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input')) return;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  else if (e.key === 'Home') go(0); else if (e.key === 'End') go(slides.length - 1);
+  else if (e.key.toLowerCase() === 'p') window.open(location.pathname + '#presenter', 'aquazure-presenter', 'width=1100,height=760');
+  else if (e.key.toLowerCase() === 'f') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key === 'Escape' && device.classList.contains('full')) setFull(false);
+});
+
+/* per-slide life */
+const frame = document.getElementById('frame'), device = document.getElementById('device');
+let frameSrc = 'home.html';
+function fitFrame() {   // show the site at a real 1366px laptop width, shrunk to fit the frame
+  const sc = document.getElementById('screen'), k = sc.clientWidth / 1366;
+  frame.style.transform = `scale(${k})`; frame.style.height = `${sc.clientHeight / k}px`;
+}
+addEventListener('resize', fitFrame);
+function setFull(on) { device.classList.toggle('full', on); document.getElementById('fullBtn').textContent = on ? 'Back to slides' : 'Full screen'; requestAnimationFrame(fitFrame); }
+document.getElementById('fullBtn').addEventListener('click', () => setFull(!device.classList.contains('full')));
+device.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click', () => {
+  device.querySelectorAll('[data-src]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); frameSrc = b.dataset.src; frame.src = frameSrc;
+}));
+function onEnter(i) {
+  v1.on = i === 3; v2.on = i === 6; feeding = i === 11;
+  if (i === 0) fryForm('AQUAZURE', 2.1, 9.5);
+  else if (i === 11) fryForm('SALAMAT', 1.9, 8.5);
+  else fryFree(new THREE.Vector3([-5, 5, -5, 5][i % 4], [1.8, -1.6, -1.8, 1.6][i % 4], -5));
+  if (i === 2) countUp();
+  if (i === 5) { if (frame.src.endsWith('about:blank')) frame.src = frameSrc; setTimeout(fitFrame, 50); setTimeout(fitFrame, 900); }
+  if (i === 6) { document.querySelectorAll('#steps .step').forEach((s, k) => setTimeout(() => s.classList.add('lit'), 250 + k * 280)); }
+  if (i === 8) { const done = PLAN.filter((p) => p.done).length; setTimeout(() => document.getElementById('timeline').style.setProperty('--done', `${(done / PLAN.length) * 100 - 100 / PLAN.length / 2}%`), 400); }
+}
+function onLeave(i) {
+  if (i === 5) { frame.src = 'about:blank'; setFull(false); }   // free the GPU when the demo isn't on screen
+  if (i === 6) document.querySelectorAll('#steps .step').forEach((s) => s.classList.remove('lit'));
+  if (i === 8) document.getElementById('timeline').style.setProperty('--done', '0%');
+}
+
+/* click the water: scatter the fry on the title, feed the fish at the end */
+const ray = new THREE.Raycaster();
+canvas.addEventListener('click', (e) => {
+  ray.setFromCamera(new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), camera);
+  const p = new THREE.Vector3(); ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 2.5), p);
+  if (cur === 0) { fryScatter(p); setTimeout(() => cur === 0 && fryForm('AQUAZURE', 2.1, 9.5), 1800); }
+  if (cur === 11) {
+    for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT), q = p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .3, (Math.random() - .5) * .8));
+      m.position.copy(q); scene.add(m); food.push({ m, pos: q, sink: 0.25 + Math.random() * 0.15, ph: Math.random() * 6, born: clock, dead: false }); }
+    fryScatter(p);
+  }
+});
+
+/* problem slide: LED toggle + counters */
+document.getElementById('ledBtn').addEventListener('click', (e) => { const on = document.getElementById('photoCmp').classList.toggle('ledoff'); e.target.textContent = on ? 'Turn the LED back on' : 'Turn off the LED'; });
+function countUp() {
+  document.querySelectorAll('#s2 [data-count]').forEach((el) => {
+    const to = +el.dataset.count, suf = el.dataset.suffix || '', t0 = performance.now();
+    const tick = (now) => { const k = Math.min(1, (now - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString('en-PH') + suf; if (k < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+}
+
+/* research bubbles */
+{
+  const box = document.getElementById('bubbles');
+  box.innerHTML = SOURCES.map((s, i) => `<button type="button" class="bub" data-i="${i}" style="--s:${s.s}px; left:${s.x}%; top:${s.y}%; --d:${-i * 1.1}s"><strong>${s.big}</strong><span>${s.small}</span></button>`).join('')
+    + `<div class="win cite" id="cite" role="dialog" aria-label="Source"><div class="win-bar">Source <button type="button" class="r" id="citeX" style="all:unset;cursor:pointer;margin-left:auto">×</button></div><div class="win-body"><p id="citeText"></p><p style="margin-top:8px"><a id="citeUrl" target="_blank" rel="noopener"></a></p></div></div>`;
+  const cite = document.getElementById('cite');
+  box.addEventListener('click', (e) => { const b = e.target.closest('.bub'); if (!b) return; const s = SOURCES[+b.dataset.i];
+    document.getElementById('citeText').textContent = s.cite; const a = document.getElementById('citeUrl'); a.href = s.url; a.textContent = s.url; cite.classList.remove('open'); void cite.offsetWidth; cite.classList.add('open'); });
+  document.getElementById('citeX').addEventListener('click', () => cite.classList.remove('open'));
+}
+
+/* pipeline: run the tail fix */
+const scan = document.getElementById('scan'), v2note = document.getElementById('v2note');
+document.getElementById('fixBtn').addEventListener('click', () => {
+  scan.classList.remove('go'); void scan.offsetWidth; scan.classList.add('go');
+  setTimeout(() => { raw.visible = false; fixed.visible = true; v2note.textContent = 'After our automatic fix: a real twin tail'; }, 600);
+});
+document.getElementById('undoBtn').addEventListener('click', () => { raw.visible = true; fixed.visible = false; v2note.textContent = 'Straight from the AI: one flat tail'; });
+
+/* business model calculator (uses YOUR numbers once given) */
+const peso = (n) => '₱' + Math.round(n).toLocaleString('en-PH');
+const monthlyCost = () => MONEY.monthly.reduce((a, [, v]) => a + (v || 0), 0);
+const cFish = document.getElementById('cFish'), cPrice = document.getElementById('cPrice');
+if (MONEY.fishPerMonth) cFish.value = MONEY.fishPerMonth; if (MONEY.avgPrice) cPrice.value = MONEY.avgPrice;
+function calc() {
+  const n = +cFish.value, p = +cPrice.value, sales = n * p, fees = sales * MONEY.paymentFee, cost = monthlyCost(), net = sales - fees - cost;
+  document.getElementById('oFish').textContent = n; document.getElementById('oPrice').textContent = peso(p);
+  document.getElementById('oSales').textContent = peso(sales); document.getElementById('oFees').textContent = peso(fees); document.getElementById('oRate').textContent = `${(MONEY.paymentFee * 100).toFixed(1)}%`;
+  document.getElementById('oCost').innerHTML = MONEY.monthly.every(([, v]) => v === null) ? '<span class="todo">your numbers</span>' : peso(cost);
+  document.getElementById('oYear').textContent = peso(net * 12); document.getElementById('oNet').textContent = peso(net);
+}
+cFish.addEventListener('input', calc); cPrice.addEventListener('input', calc); calc();
+
+/* cost tables + payback chart */
+{
+  const row = ([k, v]) => `<tr><td>${k}</td><td>${v === null ? '<span class="todo">₱ ?</span>' : peso(v)}</td></tr>`;
+  const sum = (rows) => rows.every(([, v]) => v === null) ? '<span class="todo">₱ ?</span>' : peso(rows.reduce((a, [, v]) => a + (v || 0), 0));
+  document.getElementById('tStart').innerHTML = MONEY.startup.map(row).join('') + `<tr class="total"><td>Total</td><td>${sum(MONEY.startup)}</td></tr>`;
+  document.getElementById('tMonth').innerHTML = MONEY.monthly.map(row).join('') + `<tr class="total"><td>Total / month</td><td>${sum(MONEY.monthly)}</td></tr>`;
+  const svg = document.getElementById('chart'), pb = document.getElementById('payback');
+  const startTotal = MONEY.startup.reduce((a, [, v]) => a + (v || 0), 0);
+  const ready = MONEY.fishPerMonth && MONEY.avgPrice && MONEY.startup.some(([, v]) => v !== null);
+  if (!ready) { svg.innerHTML = `<rect x="1" y="1" width="318" height="178" rx="10" fill="#fff7ef" stroke="#F46A25" stroke-width="2" stroke-dasharray="6 5"/><text x="160" y="96" text-anchor="middle" font-size="15" fill="#b8460f" font-weight="700">Chart appears when your numbers are in</text>`; pb.innerHTML = 'Payback month: <span class="todo">?</span>'; }
+  else {
+    const net = MONEY.fishPerMonth * MONEY.avgPrice * (1 - MONEY.paymentFee) - monthlyCost(), pts = []; let run = -startTotal, payM = null;
+    for (let m = 0; m <= 12; m++) { pts.push(run); if (payM === null && run >= 0) payM = m; run += net; }
+    const lo = Math.min(...pts, 0), hi = Math.max(...pts, 1), X = (m) => 20 + (m / 12) * 290, Y = (v) => 160 - ((v - lo) / (hi - lo)) * 140;
+    svg.innerHTML = `<line x1="20" x2="310" y1="${Y(0)}" y2="${Y(0)}" stroke="#1d1410" stroke-dasharray="4 4"/>` +
+      `<polyline fill="none" stroke="#F46A25" stroke-width="4" stroke-linejoin="round" points="${pts.map((v, m) => `${X(m)},${Y(v)}`).join(' ')}"/>` +
+      pts.map((v, m) => `<circle cx="${X(m)}" cy="${Y(v)}" r="3.5" fill="${v >= 0 ? '#2e9c6a' : '#1d1410'}"/>`).join('') +
+      `<text x="20" y="176" font-size="11">Month 0</text><text x="310" y="176" font-size="11" text-anchor="end">Month 12</text>`;
+    pb.innerHTML = payM === null ? 'Doesn\'t pay back within 12 months at these numbers.' : `Start-up cost paid back by <b>month ${payM}</b>.`;
+  }
+}
+
+/* timeline */
+document.getElementById('timeline').innerHTML = PLAN.map((p) => `<div class="phase ${p.done ? 'done' : ''}"><div class="win"><div class="win-bar">${p.name}<span class="when">${p.when}</span></div><div class="win-body"><p>${p.text}</p></div></div></div>`).join('')
+  + '<img class="swimmer" src="img/logo.png" alt="">';
+
+/* growth steps light up one by one */
+document.getElementById('growth').addEventListener('click', (e) => { const g = e.target.closest('.g'); if (!g) return; g.classList.toggle('on');
+  const n = document.querySelectorAll('#growth .g.on').length; fryFree(new THREE.Vector3(0, 0, -5)); fryS.forEach((f, i) => f.orb.setLength(0.6 + (i % 10 < 2 + n * 1.6 ? 2.6 : 1.0))); });
+
+/* ===================================================================================== loop */
+function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); B.x = Math.tan(THREE.MathUtils.degToRad(21)) * 14 * camera.aspect * 0.8; }
+addEventListener('resize', resize); resize();
+let clock = 0, last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; const t = clock;
+  waterU.uT.value = t * 0.35 * MOTION;
+  waterU.uDepth.value += (depthTarget - waterU.uDepth.value) * Math.min(1, dt * 1.6);
+  diveBoost *= Math.pow(0.25, dt);
+  const p = speckGeo.attributes.position;
+  for (let i = 0; i < NS; i++) {
+    let y = p.getY(i) + (Math.sin(t * 0.23 + sseed[i]) * 0.001 - 0.0008 + diveBoost * 0.12) * MOTION, x = p.getX(i) + Math.sin(t * 0.11 + sseed[i]) * 0.0015 * MOTION;
+    if (y > 6) y = -6; if (y < -6) y = 6; p.setX(i, x); p.setY(i, y);
+  }
+  p.needsUpdate = true;
+  scene.fog.color.setRGB(0.10 - 0.08 * waterU.uDepth.value, 0.35 - 0.28 * waterU.uDepth.value, 0.40 - 0.28 * waterU.uDepth.value);
+  sun.intensity = 2.2 - 1.3 * waterU.uDepth.value;
+  stepFry(t, dt); stepBig(t, dt);
+  renderer.render(scene, camera);
+  v1.frame(); v2.frame();
+});
+const start = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));   // #3 opens slide 3
+go(start);
+window.__pitch = { go, SLIDES, MONEY };
+</script>
+</body>
+</html>

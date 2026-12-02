@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About · Aquazure Goldies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root { --peach:#F8D9C0; --ink:#1d1410; --orange:#F46A25; --cream:#FFF4EA; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--peach); color:var(--ink); font-family:'Bricolage Grotesque',system-ui,sans-serif; }
+  .top { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; padding:12px 28px; background:var(--cream); border-bottom:3px solid var(--ink); }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:22px; color:var(--ink); text-decoration:none; justify-self:start; }
+  .brand img { width:44px; height:44px; margin:-6px 0; filter:drop-shadow(1px 2px 0 rgba(29,20,16,.35)); }
+  .brand:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+  .nav { display:flex; gap:34px; }
+  .nav a { color:var(--ink); text-decoration:none; font-size:16px; font-weight:700; letter-spacing:.04em; padding:4px 0; border-bottom:3px solid transparent; }
+  .nav a:hover { border-bottom-color:rgba(244,106,37,.45); }
+  .nav a[aria-current="page"] { color:var(--orange); border-bottom-color:var(--orange); }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; }
+  .search { justify-self:end; width:100%; max-width:360px; display:flex; background:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
+  .search input { flex:1; border:0; padding:9px 12px; font:inherit; font-size:16px; background:transparent; }
+
+  main { max-width:1180px; margin:0 auto; padding:48px 28px 90px; }
+  .intro { display:grid; grid-template-columns:1.1fr 1fr; gap:48px; align-items:end; margin-bottom:56px; }
+  h1 { font-size:clamp(44px,7vw,92px); line-height:.92; margin:0; letter-spacing:-.025em; }
+  .intro p { font-size:19px; line-height:1.55; margin:0 0 14px; max-width:52ch; }
+
+  .win { background:var(--cream); border:3px solid var(--ink); border-radius:12px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; margin-bottom:44px; }
+  .win-bar { display:flex; align-items:center; gap:10px; background:var(--orange); color:#fff; padding:8px 14px; border-bottom:3px solid var(--ink); font-weight:700; font-size:18px; }
+  .grow-head { padding:22px 26px 6px; }
+  .grow-head h2 { font-size:34px; margin:0 0 6px; }
+  .grow-head p { margin:0; font-size:17px; max-width:66ch; line-height:1.5; }
+  .stages { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:0; margin-top:16px; border-top:3px solid var(--ink); }
+  .stage { border-right:3px solid var(--ink); background:linear-gradient(#fff7ef, #f9e3cf); }
+  .stage:last-child { border-right:0; }
+  .stage canvas { display:block; width:100%; aspect-ratio:1/1; cursor:crosshair; }
+  .stage .cap { padding:10px 14px 14px; border-top:3px solid var(--ink); background:var(--cream); }
+  .stage .cap b { display:block; font-size:20px; }
+  .stage .cap span { font-size:15px; opacity:.75; }
+
+  .story { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin-bottom:44px; }
+  .story .win { margin:0; }
+  .story .body { padding:16px 18px 20px; }
+  .story h3 { margin:0 0 8px; font-size:22px; }
+  .story p { margin:0; font-size:16px; line-height:1.55; }
+
+  .numbers { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border-top:3px solid var(--ink); }
+  .numbers div { padding:18px 20px 20px; border-right:3px solid var(--ink); }
+  .numbers div:last-child { border-right:0; }
+  .numbers strong { display:block; font-size:44px; line-height:1; letter-spacing:-.02em; }
+  .numbers span { font-size:15px; }
+  .cta { display:inline-block; margin-top:8px; font:700 18px 'Bricolage Grotesque',system-ui,sans-serif; padding:12px 22px; background:var(--orange); color:#fff; text-decoration:none; border:3px solid var(--ink); border-radius:10px; box-shadow:4px 4px 0 var(--ink); }
+  .note { font-size:14px; opacity:.65; margin-top:18px; }
+  @media (max-width:900px) { .intro, .story { grid-template-columns:1fr; } .stages, .numbers { grid-template-columns:repeat(2,minmax(0,1fr)); } .stage:nth-child(2) { border-right:0; } .stage:nth-child(-n+2) { border-bottom:3px solid var(--ink); } .numbers div:nth-child(2) { border-right:0; } }
+  @media (max-width:760px) { .top { grid-template-columns:1fr; gap:8px; padding:10px 16px; } .nav { gap:18px; } .search { justify-self:stretch; max-width:none; } main { padding:30px 16px 60px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="home.html"><img src="img/logo.png" alt="" width="44" height="44">Aquazure Goldies</a>
+  <nav class="nav" aria-label="Main">
+    <a href="home.html">HOME</a><a href="collection.html">COLLECTIONS</a><a href="about.html" aria-current="page">ABOUT</a><a href="guides.html">GUIDES</a>
+  </nav>
+  <form class="search" action="collection.html"><input name="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></form>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Five years in a room full of tanks</h1>
+    <div>
+      <p>It started with two ranchus from a market stall and a tank that was far too small. Five years later the spare room is wall-to-wall glass, and every fish in it was spawned, raised and fussed over here.</p>
+      <p>We breed fancy goldfish the slow way: clean water every week, good food, and time. A ranchu's head takes over a year to come in. We don't rush it.</p>
+    </div>
+  </section>
+
+  <section class="win" aria-labelledby="h-grow">
+    <div class="win-bar">The breeding room</div>
+    <div class="grow-head">
+      <h2 id="h-grow">Watch one grow up</h2>
+      <p>The same calico ranchu at four ages, shown at true size against the same tank. Click any tank to feed that one.</p>
+    </div>
+    <div class="stages">
+      <div class="stage"><canvas id="s1" role="img" aria-label="A tiny fry, about one centimetre long"></canvas><div class="cap"><b>Fry</b><span>2 weeks · 1 cm · still see-through</span></div></div>
+      <div class="stage"><canvas id="s2" role="img" aria-label="A juvenile ranchu, about 4 centimetres long"></canvas><div class="cap"><b>Juvenile</b><span>3 months · 4 cm · colour coming in</span></div></div>
+      <div class="stage"><canvas id="s3" role="img" aria-label="A young adult ranchu, about 8 centimetres long"></canvas><div class="cap"><b>Young adult</b><span>1 year · 8 cm · head starts to grow</span></div></div>
+      <div class="stage"><canvas id="s4" role="img" aria-label="An adult ranchu, about 12 centimetres long"></canvas><div class="cap"><b>Adult</b><span>2 years+ · 12 cm · full head</span></div></div>
+    </div>
+  </section>
+
+  <section class="story" aria-label="How we work">
+    <div class="win"><div class="win-bar">Bred here</div><div class="body"><h3>No middlemen</h3><p>Every fish we sell hatched in our tanks. We know its parents, its age to the week, and what it eats.</p></div></div>
+    <div class="win"><div class="win-bar">What you see</div><div class="body"><h3>The real fish, in 3D</h3><p>Each listing is modelled from photos of that exact fish, so its colours and shape match what arrives at your door.</p></div></div>
+    <div class="win"><div class="win-bar">Arrives alive</div><div class="body"><h3>Packed to travel</h3><p>Oxygen-filled double bags, insulated boxes, and no shipping on very hot days. If something goes wrong, send the unboxing video and we replace or refund.</p></div></div>
+  </section>
+
+  <section class="win" aria-label="In numbers">
+    <div class="win-bar">So far</div>
+    <div class="numbers">
+      <div><strong>5</strong><span>years breeding</span></div>
+      <div><strong>2,400+</strong><span>fish raised</span></div>
+      <div><strong>4</strong><span>breeds: ranchu, oranda, ryukin, telescope</span></div>
+      <div><strong>38</strong><span>tanks in the fish room</span></div>
+    </div>
+  </section>
+
+  <a class="cta" href="collection.html">Meet the fish in stock</a>
+  <p class="note">Sample text for the mockup. The real story and numbers come from the breeder.</p>
+</main>
+
+<script type="module">
+import { loadModels } from './fishkit.js';
+import { MiniTank } from './minitank.js';
+await loadModels({ calico: 'models/calico_ranchu.glb.wasm' });
+// the same fish (same id, so the same personality) at four true sizes
+[['s1', 0.4], ['s2', 1.6], ['s3', 3.2], ['s4', 4.8]].forEach(([id, inches]) =>
+  new MiniTank({ canvas: document.getElementById(id), hx: 1, fish: [{ model: 'calico', id: 301, inches }] }));
+</script>
+</body>
+</html>

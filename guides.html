@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Care Guides · Aquazure Goldies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root { --peach:#F8D9C0; --ink:#1d1410; --orange:#F46A25; --cream:#FFF4EA; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:90px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+  body { margin:0; background:var(--peach); color:var(--ink); font-family:'Bricolage Grotesque',system-ui,sans-serif; }
+  .top { position:sticky; top:0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; padding:12px 28px; background:var(--cream); border-bottom:3px solid var(--ink); }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:22px; color:var(--ink); text-decoration:none; justify-self:start; }
+  .brand img { width:44px; height:44px; margin:-6px 0; filter:drop-shadow(1px 2px 0 rgba(29,20,16,.35)); }
+  .brand:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+  .nav { display:flex; gap:34px; }
+  .nav a { color:var(--ink); text-decoration:none; font-size:16px; font-weight:700; letter-spacing:.04em; padding:4px 0; border-bottom:3px solid transparent; }
+  .nav a:hover { border-bottom-color:rgba(244,106,37,.45); }
+  .nav a[aria-current="page"] { color:var(--orange); border-bottom-color:var(--orange); }
+  .nav a:focus-visible, a:focus-visible, button:focus-visible, input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; }
+  .search { justify-self:end; width:100%; max-width:360px; display:flex; background:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
+  .search input { flex:1; border:0; padding:9px 12px; font:inherit; font-size:16px; background:transparent; }
+
+  main { max-width:1180px; margin:0 auto; padding:40px 28px 90px; }
+  h1 { font-size:clamp(40px,6vw,72px); line-height:.95; margin:0 0 14px; letter-spacing:-.02em; }
+  .lead { font-size:20px; max-width:60ch; line-height:1.45; margin:0 0 22px; }
+  .jump { display:flex; flex-wrap:wrap; gap:10px; margin:0 0 40px; padding:0; list-style:none; }
+  .jump a { display:inline-block; padding:8px 14px; background:var(--cream); border:3px solid var(--ink); border-radius:999px; color:var(--ink); text-decoration:none; font-weight:700; box-shadow:3px 3px 0 var(--ink); }
+  .jump a:hover { background:#fff; }
+
+  .win { background:var(--cream); border:3px solid var(--ink); border-radius:12px; box-shadow:6px 6px 0 var(--ink); overflow:hidden; margin-bottom:34px; }
+  .win-bar { display:flex; align-items:center; gap:10px; background:var(--orange); color:#fff; padding:8px 14px; border-bottom:3px solid var(--ink); font-weight:700; font-size:18px; }
+  .win-bar .time { margin-left:auto; font-weight:400; font-size:14px; opacity:.9; }
+  .guide { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); }
+  .text { padding:22px 26px 26px; border-right:3px solid var(--ink); }
+  .text h2 { font-size:30px; line-height:1.05; margin:0 0 12px; }
+  .text p, .text li { font-size:17px; line-height:1.5; max-width:58ch; }
+  .text p { margin:0 0 12px; }
+  .text ul, .text ol { margin:0 0 12px; padding-left:22px; }
+  .text li { margin-bottom:6px; }
+  .play { display:flex; flex-direction:column; background:linear-gradient(#fff7ef, #f9e3cf); }
+  .play canvas { display:block; width:100%; aspect-ratio:16/10; cursor:crosshair; }
+  .controls { padding:14px 18px 18px; border-top:3px solid var(--ink); display:grid; gap:10px; }
+  .controls label { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; font-weight:700; }
+  .controls input[type=range] { width:100%; accent-color:var(--orange); }
+  .controls output { font-variant-numeric:tabular-nums; min-width:6ch; text-align:right; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .btn { font:700 16px 'Bricolage Grotesque',system-ui,sans-serif; padding:9px 16px; background:var(--orange); color:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); cursor:pointer; }
+  .btn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--ink); }
+  .btn.quiet { background:#fff; color:var(--ink); }
+  .status { font-size:16px; line-height:1.4; min-height:2.8em; margin:0; }
+  .status b { color:var(--orange); }
+  .tip { font-size:14px; opacity:.7; margin:0; }
+  .plain .text { border-right:0; }
+  .twocol { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+  .twocol .text + .text { border-left:3px solid var(--ink); }
+  @media (max-width:900px) { .guide, .twocol { grid-template-columns:1fr; } .text { border-right:0; border-bottom:3px solid var(--ink); } .twocol .text + .text { border-left:0; } }
+  @media (max-width:760px) { .top { grid-template-columns:1fr; gap:8px; padding:10px 16px; } .nav { gap:18px; } .search { justify-self:stretch; max-width:none; } main { padding:28px 16px 60px; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="home.html"><img src="img/logo.png" alt="" width="44" height="44">Aquazure Goldies</a>
+  <nav class="nav" aria-label="Main">
+    <a href="home.html">HOME</a><a href="collection.html">COLLECTIONS</a><a href="about.html">ABOUT</a><a href="guides.html" aria-current="page">GUIDES</a>
+  </nav>
+  <form class="search" action="collection.html"><input name="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></form>
+</header>
+
+<main>
+  <h1>Keep them<br>happy for years</h1>
+  <p class="lead">Fancy goldfish are tougher than they look, as long as the basics are right. Each guide comes with a live tank. Play with it and watch what changes.</p>
+  <ul class="jump" aria-label="Guides on this page">
+    <li><a href="#feeding">Feeding</a></li><li><a href="#water">Water changes</a></li><li><a href="#size">Tank size</a></li>
+    <li><a href="#temp">Temperature</a></li><li><a href="#choosing">Choosing a fish</a></li><li><a href="#arrival">The first 48 hours</a></li>
+  </ul>
+
+  <section class="win" id="feeding" aria-labelledby="h-feeding">
+    <div class="win-bar">Feeding <span class="time">3 min read</span></div>
+    <div class="guide">
+      <div class="text">
+        <h2 id="h-feeding">Small pinches, twice a day</h2>
+        <p>Goldfish will act starving every time you walk past the tank. They are not. Feed a small pinch once or twice a day, only as much as they finish in about two minutes.</p>
+        <p>Food that sinks to the bottom and sits there rots. It clouds the water and feeds the bad bacteria, not your fish.</p>
+        <ul><li>Use sinking pellets. Round-bodied fancies gulp air chasing floating food, and that upsets their balance.</li>
+          <li>Soak pellets for a minute before feeding so they don't swell inside the fish.</li>
+          <li>Skip one day a week. It does them good.</li></ul>
+      </div>
+      <div class="play">
+        <canvas id="t-feed" role="img" aria-label="A small tank with three goldfish. Click the water or use the button to feed them."></canvas>
+        <div class="controls">
+          <div class="row"><button class="btn" id="feedBtn" type="button">Drop a pinch</button><button class="btn quiet" id="siphonBtn" type="button">Siphon the leftovers</button></div>
+          <p class="status" id="feedStatus" aria-live="polite">Click the water or drop a pinch. Watch who gets there first.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win" id="water" aria-labelledby="h-water">
+    <div class="win-bar">Water changes <span class="time">3 min read</span></div>
+    <div class="guide">
+      <div class="text">
+        <h2 id="h-water">Change a third, every week</h2>
+        <p>Goldfish make a lot of waste. Even when the water looks clear, nitrate builds up in it day by day, and that slowly wears your fish down.</p>
+        <p>Swap about 30% of the water every week. Use a dechlorinator, and match the new water's temperature to the tank within a degree or two.</p>
+        <ul><li>Never change all of it at once. The good bacteria live in the filter and the gravel, not the water, but a full change still shocks the fish.</li>
+          <li>Vacuum the bottom while you're at it. That's where the leftover food and waste hide.</li></ul>
+      </div>
+      <div class="play">
+        <canvas id="t-water" role="img" aria-label="A tank whose water gets dirtier as more days pass without a water change."></canvas>
+        <div class="controls">
+          <label for="days">Days since last change <input id="days" type="range" min="0" max="28" value="3"><output id="daysOut" for="days">3 days</output></label>
+          <div class="row"><button class="btn" id="changeBtn" type="button">Change 30% of the water</button></div>
+          <p class="status" id="waterStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win" id="size" aria-labelledby="h-size">
+    <div class="win-bar">Tank size <span class="time">2 min read</span></div>
+    <div class="guide">
+      <div class="text">
+        <h2 id="h-size">Bigger than you think</h2>
+        <p>A fancy goldfish grows to 15 cm or more and lives over ten years. The little bowl it came home in is a waiting room, not a home.</p>
+        <p>A good rule: about <strong>40 litres for the first fish</strong>, then <strong>40 litres more for each one after</strong>. More water means waste is diluted, the temperature stays steady, and you get more room for mistakes.</p>
+        <ul><li>Long tanks beat tall ones. Fancies are slow swimmers and use the floor and the length.</li>
+          <li>Filter for at least 4 to 5 times the tank volume per hour.</li></ul>
+      </div>
+      <div class="play">
+        <canvas id="t-size" role="img" aria-label="A tank that grows as you choose more litres, holding as many goldfish as that size suits."></canvas>
+        <div class="controls">
+          <label for="litres">Tank size <input id="litres" type="range" min="20" max="240" step="10" value="80"><output id="litresOut" for="litres">80 L</output></label>
+          <p class="status" id="sizeStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win" id="temp" aria-labelledby="h-temp">
+    <div class="win-bar">Temperature <span class="time">2 min read</span></div>
+    <div class="guide">
+      <div class="text">
+        <h2 id="h-temp">Steady beats perfect</h2>
+        <p>Fancy goldfish are happiest between <strong>20 and 24 °C</strong>. Cold slows them right down: they eat less and sit on the bottom. Too warm, and the water holds less oxygen, so they gasp at the surface.</p>
+        <p>What hurts most is fast swings. Keep the tank away from windows and air-con, and use a heater with a thermostat on cool nights.</p>
+      </div>
+      <div class="play">
+        <canvas id="t-temp" role="img" aria-label="A tank whose fish slow down in cold water and get restless in hot water."></canvas>
+        <div class="controls">
+          <label for="temp">Water temperature <input id="temp" type="range" min="10" max="34" value="22"><output id="tempOut" for="temp">22 °C</output></label>
+          <p class="status" id="tempStatus" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="win plain" id="choosing" aria-labelledby="h-choosing">
+    <div class="win-bar">Choosing a fish <span class="time">2 min read</span></div>
+    <div class="twocol">
+      <div class="text">
+        <h2 id="h-choosing">What a healthy fancy looks like</h2>
+        <ul><li>Swims level, without tipping over or floating tail-up.</li>
+          <li>Fins held open, not clamped flat against the body.</li>
+          <li>Clear eyes, smooth scales, no white spots, red streaks or fuzz.</li>
+          <li>Curious and comes to the front at feeding time.</li></ul>
+      </div>
+      <div class="text">
+        <h2>Why our tanks show the real fish</h2>
+        <p>Every fish in our shop is modelled from photos of that exact fish. The colours, size and shape you see in its tank are the fish you get, not a stock photo of its breed.</p>
+        <p><a href="collection.html">Browse the fish in stock</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="win plain" id="arrival" aria-labelledby="h-arrival">
+    <div class="win-bar">The first 48 hours <span class="time">2 min read</span></div>
+    <div class="text">
+      <h2 id="h-arrival">Bringing your fish home</h2>
+      <ol><li>Turn the tank light off. A dim tank calms a fish after a long trip.</li>
+        <li>Float the sealed bag in the tank for 15 minutes so the temperatures match.</li>
+        <li>Open the bag and add half a cup of tank water every 5 minutes, four times.</li>
+        <li>Net the fish into the tank. Don't pour the bag water in.</li>
+        <li>Don't feed until the next day. A stressed fish can't digest well.</li>
+        <li>Record an unboxing video. If anything is wrong on arrival, we replace or refund.</li></ol>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+import * as THREE from 'three';
+import { loadModels } from './fishkit.js';
+import { MiniTank } from './minitank.js';
+await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' });
+const ALL = [
+  { model: 'oranda', id: 201, inches: 4 }, { model: 'calico', id: 202, inches: 3.4 }, { model: 'ranchu', id: 203, inches: 3 },
+  { model: 'ryukin', id: 204, inches: 3.6 }, { model: 'ranchu', id: 205, inches: 2.6 }, { model: 'calico', id: 206, inches: 3.8 },
+];
+const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
+
+/* feeding: leftovers on the sand slowly cloud the water */
+{
+  const st = document.getElementById('feedStatus'); let eaten = 0, cloud = 0, lastMsg = '';
+  const tank = new MiniTank({ canvas: document.getElementById('t-feed'), hx: 1.6, fish: ALL.slice(0, 3),
+    onEat: () => { eaten++; },
+    onTick: (dt) => {
+      const left = tank.food.filter((f) => f.landed && !f.dead).length;
+      cloud = smooth(cloud, THREE.MathUtils.clamp((left - 4) / 16, 0, 0.85), dt, 0.4); tank.setCloud(cloud);
+      const msg = left > 8 ? `<b>${left} pellets are rotting on the sand.</b> That's overfeeding: the water is starting to cloud. Siphon them out.`
+        : eaten ? `Eaten: ${eaten}. Left on the sand: ${left}.${left > 3 ? ' A little too much. Next time, feed less.' : ' Just right.'}` : st.innerHTML;
+      if (msg !== lastMsg) { st.innerHTML = msg; lastMsg = msg; }
+    } });
+  document.getElementById('feedBtn').addEventListener('click', () => tank.dropFood(new THREE.Vector3((Math.random() - 0.5) * 1.6, 0.7, 0)));
+  document.getElementById('siphonBtn').addEventListener('click', () => { tank.food.forEach((f) => { if (f.landed) f.dead = true; }); });
+}
+
+/* water changes: nitrate climbs with the days, the water greens and the fish slow down */
+{
+  const days = document.getElementById('days'), out = document.getElementById('daysOut'), st = document.getElementById('waterStatus');
+  const tank = new MiniTank({ canvas: document.getElementById('t-water'), hx: 1.6, fish: ALL.slice(2, 5) });
+  let shown = +days.value;
+  tank.onTick = (dt) => { shown = smooth(shown, +days.value, dt, 2); tank.setCloud(Math.min(0.9, (shown / 28) ** 1.3 * 0.95)); tank.pace = 1 - Math.min(0.65, shown / 28 * 0.7); };
+  const say = () => {
+    const d = +days.value, no3 = Math.round(5 + d * 4.5);
+    out.textContent = `${d} day${d === 1 ? '' : 's'}`;
+    st.innerHTML = d <= 7 ? `Nitrate about ${no3} ppm. Clean and comfortable.`
+      : d <= 14 ? `Nitrate about ${no3} ppm. <b>Getting stale.</b> The fish are slowing down.`
+      : `Nitrate about ${no3} ppm. <b>Change the water now.</b> Long exposure like this weakens them and invites disease.`;
+  };
+  days.addEventListener('input', say); say();
+  document.getElementById('changeBtn').addEventListener('click', () => { days.value = Math.round(+days.value * 0.6); say(); });
+}
+
+/* tank size: more litres, a longer tank, more fish */
+{
+  const litres = document.getElementById('litres'), out = document.getElementById('litresOut'), st = document.getElementById('sizeStatus');
+  const fit = (L) => Math.max(0, Math.floor(L / 40));
+  const tank = new MiniTank({ canvas: document.getElementById('t-size'), hx: 1.2, fish: [] });
+  let count = -1;
+  const apply = () => {
+    const L = +litres.value, n = fit(L);
+    out.textContent = `${L} L`;
+    tank.setWidth(0.7 + (L / 240) * 1.9);
+    if (n !== count) { count = n; tank.setFish(ALL.slice(0, Math.max(1, Math.min(n, ALL.length)))); }
+    st.innerHTML = n === 0 ? `<b>Too small for even one fancy goldfish.</b> Fine as a hospital tank for a few days, never as a home.`
+      : `${L} litres suits <b>${n} fancy goldfish</b>.${n >= ALL.length ? ' Plenty of room to grow.' : ` Add 40 more litres for each extra fish.`}`;
+  };
+  litres.addEventListener('input', apply); apply();
+}
+
+/* temperature: cold slows them right down, too warm makes them restless */
+{
+  const temp = document.getElementById('temp'), out = document.getElementById('tempOut'), st = document.getElementById('tempStatus');
+  const tank = new MiniTank({ canvas: document.getElementById('t-temp'), hx: 1.6, fish: [ALL[0], ALL[3], ALL[5]] });
+  const paceAt = (c) => c < 20 ? THREE.MathUtils.mapLinear(Math.max(c, 10), 10, 20, 0.15, 0.9) : c <= 24 ? 1 : THREE.MathUtils.mapLinear(Math.min(c, 34), 24, 34, 1.05, 1.9);
+  let pace = paceAt(+temp.value);
+  tank.onTick = (dt) => { pace = smooth(pace, paceAt(+temp.value), dt, 1.2); tank.pace = pace; };
+  const say = () => {
+    const c = +temp.value; out.textContent = `${c} °C`;
+    st.innerHTML = c < 16 ? `<b>Too cold.</b> They barely move and stop eating. Fine for a short winter rest outdoors, not for a home tank.`
+      : c < 20 ? `A bit cool. They're slower and eat less. Bring it up to 20 °C.`
+      : c <= 24 ? `Just right. Active, hungry and colourful.`
+      : c <= 28 ? `Warm. They're restless, and the water holds less oxygen. Add an air stone.`
+      : `<b>Too hot.</b> Watch for gasping at the surface. Cool the room and add strong aeration now.`;
+  };
+  temp.addEventListener('input', say); say();
+}
+</script>
+</body>
+</html>

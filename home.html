@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aquazure Goldies</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
+<style>
+  :root { --peach:#F8D9C0; --ink:#1d1410; --orange:#F46A25; --cream:#FFF4EA; --deep:#0c3b44; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body { background:var(--deep); color:var(--ink); font-family:'Bricolage Grotesque',system-ui,sans-serif; }
+  .top { position:fixed; inset:0 0 auto 0; z-index:5; display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:24px; padding:12px 28px; background:var(--cream); border-bottom:3px solid var(--ink); }
+  .brand { display:flex; align-items:center; gap:8px; font-weight:700; font-size:22px; color:var(--ink); text-decoration:none; justify-self:start; }
+  .brand img { width:44px; height:44px; margin:-6px 0; filter:drop-shadow(1px 2px 0 rgba(29,20,16,.35)); }
+  .brand:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+  .nav { display:flex; gap:34px; }
+  .nav a { color:var(--ink); text-decoration:none; font-size:16px; font-weight:700; letter-spacing:.04em; padding:4px 0; border-bottom:3px solid transparent; }
+  .nav a:hover { border-bottom-color:rgba(244,106,37,.45); }
+  .nav a[aria-current="page"] { color:var(--orange); border-bottom-color:var(--orange); }
+  .nav a:focus-visible { outline:3px solid #1d3f9a; outline-offset:4px; border-radius:2px; }
+  .search { justify-self:end; width:100%; max-width:360px; display:flex; background:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
+  .search input { flex:1; border:0; padding:9px 12px; font:inherit; font-size:16px; background:transparent; }
+  .search input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+
+  #tank { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; touch-action:none; }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+  /* The headline itself is a sign INSIDE the water (drawn in 3D, fish pass in front of and behind it).
+     Under it, as normal page text: the line, the button and the feeding hint. Only the button takes clicks. */
+  .hero { position:fixed; z-index:3; left:40px; top:60%; max-width:min(620px, 88vw); pointer-events:none; opacity:0; transition:opacity .8s; }
+  .hero.ready { opacity:1; }
+  .hero p { margin:0 0 20px; font-size:clamp(18px, 1.7vw, 23px); line-height:1.35; color:#f3fbff; text-shadow:0 2px 12px rgba(0,20,30,.7); }
+  .hero .row { display:flex; flex-wrap:wrap; align-items:center; gap:18px; }
+  .hint { display:flex; align-items:center; gap:8px; padding:7px 14px 7px 12px; border-radius:999px; background:rgba(6,38,48,.62); font-size:15px; color:#eef9fb; transition:opacity .6s; }
+  .hint::before { content:''; width:9px; height:9px; border-radius:50%; background:#ffd9a8; box-shadow:0 0 0 4px rgba(255,217,168,.25); }
+  .hint.gone { opacity:0; }
+  .hero a { pointer-events:auto; display:inline-block; padding:14px 28px; font:700 19px 'Bricolage Grotesque',system-ui,sans-serif; color:#fff; background:var(--orange);
+    text-decoration:none; border:3px solid var(--ink); border-radius:10px; box-shadow:4px 4px 0 var(--ink); }
+  .hero a:hover { transform:translate(-1px,-1px); box-shadow:5px 5px 0 var(--ink); }
+  .hero a:active { transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink); }
+  .hero a:focus-visible { outline:3px solid #fff; outline-offset:3px; }
+
+  /* speech bubble beside a fish you clicked */
+  .bubble { position:fixed; z-index:6; width:250px; display:none; background:var(--cream); border:3px solid var(--ink); border-radius:14px; box-shadow:5px 5px 0 var(--ink); padding:12px 14px 14px; }
+  .bubble::after { content:''; position:absolute; top:26px; width:16px; height:16px; background:var(--cream); border:3px solid var(--ink); transform:rotate(45deg); }
+  .bubble.right::after { left:-11px; border-top:0; border-right:0; }
+  .bubble.left::after { right:-11px; border-bottom:0; border-left:0; }
+  .bubble h2 { margin:0 0 2px; font-size:18px; }
+  .bubble p { margin:0 0 10px; font-size:15px; line-height:1.4; }
+  .bubble .who { font-size:13px; opacity:.7; margin-bottom:10px; }
+  .bubble a { display:block; text-align:center; padding:9px 0; background:var(--orange); color:#fff; font-weight:700; text-decoration:none; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
+  .bubble a:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; }
+  .bubble .x { all:unset; position:absolute; top:6px; right:10px; cursor:pointer; font-size:18px; }
+  .bubble .x:focus-visible { outline:2px solid #1d3f9a; }
+  @media (max-width:760px) { .top { grid-template-columns:1fr; gap:8px; padding:10px 16px; } .nav { gap:18px; } .search { justify-self:stretch; max-width:none; } }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="home.html"><img src="img/logo.png" alt="" width="44" height="44">Aquazure Goldies</a>
+  <nav class="nav" aria-label="Main">
+    <a href="home.html" aria-current="page">HOME</a><a href="collection.html">COLLECTIONS</a><a href="about.html">ABOUT</a><a href="guides.html">GUIDES</a>
+  </nav>
+  <form class="search" action="collection.html"><input name="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></form>
+</header>
+<canvas id="tank" role="img" aria-label="Our goldfish swimming in a big aquarium. Click the water to feed them, click a fish to meet it."></canvas>
+<section class="hero" id="hero" aria-labelledby="heroTitle">
+  <h1 id="heroTitle" class="sr">Where local meets quality</h1>
+  <p>Explore a variety of beautiful goldfish, bred in our own tanks.</p>
+  <div class="row"><a href="collection.html">Shop now</a><span class="hint" id="hint">Click the water to feed them</span></div>
+</section>
+<div class="bubble" id="bubble" role="dialog" aria-label="About this fish"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { loadModels, Fish, personality } from './fishkit.js';
+
+/* The breeder's own fish. Later the reviewed fish join them, each with the buyer's review. */
+const RESIDENTS = [
+  { id: 101, model: 'ranchu', name: 'Mochi', kind: 'Ranchu, red and white', inches: 4.2, say: 'Raised here since she was the size of a grain of rice.' },
+  { id: 102, model: 'calico', name: 'Pixel', kind: 'Calico ranchu', inches: 3.6, say: 'Every scale a different colour. No two calicos match.' },
+  { id: 103, model: 'oranda', name: 'Captain', kind: 'Oranda, red and white', inches: 5.0, say: 'First at the food, every single time.' },
+  { id: 104, model: 'ryukin', name: 'Sunny', kind: 'Ryukin, red', inches: 3.9, say: 'High back, long fins, never sits still.' },
+  { id: 105, model: 'ranchu', name: 'Bao', kind: 'Ranchu, red and white', inches: 2.6, say: 'The youngest in the tank. Still growing her head.' },
+  { id: 106, model: 'calico', name: 'Tala', kind: 'Calico ranchu', inches: 4.4, say: '"Arrived healthy and eating on day one." Paolo, Cebu', review: true },
+  { id: 107, model: 'oranda', name: 'Lolo', kind: 'Oranda, red and white', inches: 4.0, say: 'Likes to rest near the bottom after eating.' },
+  { id: 108, model: 'ryukin', name: 'Kiko', kind: 'Ryukin, red', inches: 3.1, say: '"Packed so well, not a single torn fin." Jen, Manila', review: true },
+];
+await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' });
+
+const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
+const PR = Math.min(devicePixelRatio, 1.5);
+const canvas = document.getElementById('tank');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
+renderer.setPixelRatio(PR); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+/* time of day: bright and clear by day, dim blue at night (visitor's own clock) */
+const hr = +(new URLSearchParams(location.search).get('hour') ?? (new Date().getHours() + new Date().getMinutes() / 60));   // ?hour=21 to preview night
+const day = 0.45 + 0.55 * THREE.MathUtils.clamp(Math.sin(((hr - 6) / 12) * Math.PI) * 1.4, 0, 1);   // 0.45 moonlit night .. 1 midday (never too dark to see the fish)
+const WATER_TOP_C = new THREE.Color('#4fb0b8').lerp(new THREE.Color('#1d4f78'), (1 - day) / 0.55);
+const WATER_DEEP_C = new THREE.Color('#145560').lerp(new THREE.Color('#0b2340'), (1 - day) / 0.55);
+scene.fog = new THREE.Fog(WATER_DEEP_C.clone().lerp(WATER_TOP_C, 0.5), 12, 30);
+
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60); camera.position.set(0, -0.3, 10); camera.lookAt(0, -0.6, 0);
+const sun = new THREE.DirectionalLight('#fff4e0', 1.2 + 1.4 * day); sun.position.set(2, 10, 4); scene.add(sun);
+scene.add(new THREE.HemisphereLight(WATER_TOP_C, '#3a2a18', 0.6 + 0.5 * day));
+
+/* the aquarium box, sized to the screen */
+const B = { x: 6, top: 3.2, floor: -3.3, zb: -3.5, zf: 2.2 };
+function fitBounds() {
+  const h = canvas.clientHeight || innerHeight, w = canvas.clientWidth || innerWidth;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+  B.x = halfH * camera.aspect * 0.92;
+  B.top = halfH * 0.72; B.floor = -halfH * 0.98;
+  if (typeof placeSign === 'function') placeSign();
+}
+
+// caustic light pattern, used on the sand, the surface and the headline
+const CAUSTIC = `
+  float caustic(vec2 p, float t) {
+    vec2 i = p; float c = 1.0; float inten = 0.005;
+    for (int n = 0; n < 4; n++) { float tt = t * (1.0 - (3.5 / float(n + 1)));
+      i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+      c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten))); }
+    c /= 4.0; c = 1.17 - pow(c, 1.4); return pow(abs(c), 8.0);
+  }`;
+
+/* ---------------------------------------------------------------- the headline, as a sign floating in the water */
+await document.fonts.load('700 100px "Bricolage Grotesque"').catch(() => {});
+const SIGN_Z = -0.7, SIGN_LINES = ['Where local', 'meets quality.'];
+const signTex = (() => {
+  // measure first, then make the canvas exactly as tall as the two lines (no empty band under the sign)
+  const W = 2048, m = document.createElement('canvas').getContext('2d');
+  m.font = '700 420px "Bricolage Grotesque"'; if ('letterSpacing' in m) m.letterSpacing = '-8px';
+  const size = Math.floor(420 * (W - 60) / Math.max(...SIGN_LINES.map((l) => m.measureText(l).width)));
+  const Hh = Math.ceil(size * 0.86 + 30 + size * 0.9 * (SIGN_LINES.length - 1) + size * 0.3);
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
+  g.font = `700 ${size}px "Bricolage Grotesque"`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 0.02}px`;
+  g.textBaseline = 'alphabetic';
+  const lh = size * 0.9, y0 = size * 0.86 + 30;
+  // soft dark halo underneath so the white stays readable over bright fish and sand
+  g.shadowColor = 'rgba(0,25,35,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 10; g.fillStyle = '#ffffff';
+  SIGN_LINES.forEach((l, i) => g.fillText(l, 20, y0 + i * lh));
+  g.shadowColor = 'transparent'; SIGN_LINES.forEach((l, i) => g.fillText(l, 20, y0 + i * lh));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { aspect: W / Hh }; return t;
+})();
+const signMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, depthTest: true, fog: false, toneMapped: false,
+  uniforms: { map: { value: signTex }, uT: { value: 0 }, warm: { value: new THREE.Color('#fff6e8') } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `uniform sampler2D map; uniform float uT; uniform vec3 warm; varying vec2 vUv;
+    ${CAUSTIC}
+    void main(){
+      // the water bends the letters a little, and caustic light slides across them
+      vec2 uv = vUv + vec2(sin(vUv.y * 38.0 + uT * 5.0), cos(vUv.x * 22.0 + uT * 4.0)) * 0.0022;
+      vec4 c = texture2D(map, uv);
+      float k = caustic(mod(vUv * vec2(10.0, 4.6), 6.2831) - 250.0, uT * 1.2);
+      vec3 col = c.rgb * mix(warm, vec3(1.0), 0.5) * (0.9 + k * 0.45);
+      gl_FragColor = vec4(col, c.a);
+      #include <colorspace_fragment>
+    }` });
+const sign = new THREE.Mesh(new THREE.PlaneGeometry(1, 1 / signTex.userData.aspect), signMat); sign.renderOrder = 3; scene.add(sign);
+const heroEl = document.getElementById('hero');
+// size it to the screen: about 60% of the width on desktop, nearly all of it on a phone; text block underneath follows it
+function placeSign() {
+  const d = camera.position.z - SIGN_Z, halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * d, halfW = halfH * camera.aspect;
+  const narrow = camera.aspect < 1;
+  const w = halfW * (narrow ? 1.82 : 1.22), left = -halfW * (narrow ? 0.92 : 0.9);
+  sign.scale.set(w, w, 1);
+  const h = w / signTex.userData.aspect;
+  // put the sign's top a little below the header, in the upper part of the water
+  const topWorld = camera.position.y - 0.3 + halfH * (narrow ? 0.46 : 0.66);   // phones have a taller header
+  sign.position.set(left + w / 2, topWorld - h / 2, SIGN_Z);
+  sign.updateMatrixWorld();
+  const bl = new THREE.Vector3(left, topWorld - h, SIGN_Z).project(camera);
+  const px = ((bl.x + 1) / 2) * innerWidth, py = ((1 - bl.y) / 2) * innerHeight;
+  heroEl.style.left = `${Math.max(16, px + 6)}px`; heroEl.style.top = `${py + 6}px`;
+  heroEl.classList.add('ready');
+}
+
+// THE WATER ITSELF. Light comes down from the surface in soft shafts that slowly drift and fade with depth; the water
+// gets darker and bluer the deeper you look, with a faint shimmer right under the surface. Same shaft pattern is used
+// on a faint sheet in FRONT of the fish too, so they swim through the light instead of in front of a painted wall.
+const SHAFTS = `
+  float shafts(vec2 p, float t) {
+    vec2 src = vec2(-6.0 + sin(t * 0.05) * 2.0, 22.0);              // the light enters from up and a little to the left
+    float a = atan(p.x - src.x, src.y - p.y);                       // angle from the light: shafts fan out from it
+    float s = 0.5 + 0.5 * sin(a * 21.0 + sin(a * 6.0 + t * 0.21) * 2.4 + t * 0.12);
+    s *= 0.5 + 0.5 * sin(a * 37.0 - t * 0.17 + sin(a * 11.0 - t * 0.13) * 1.7);
+    s = pow(s, 2.2);
+    s *= 0.55 + 0.45 * sin(t * 0.4 + a * 9.0);                      // each shaft breathes on its own
+    return s;
+  }`;
+const backMat = new THREE.ShaderMaterial({ depthWrite: false, fog: false,
+  uniforms: { top: { value: WATER_TOP_C }, deep: { value: WATER_DEEP_C }, uT: { value: 0 }, light: { value: 0.18 + 0.32 * day } },
+  vertexShader: 'varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }',
+  fragmentShader: `uniform vec3 top; uniform vec3 deep; uniform float uT; uniform float light; varying vec3 vW;
+    ${CAUSTIC}
+    ${SHAFTS}
+    void main(){
+      float h = smoothstep(-10.0, 9.0, vW.y);
+      vec3 col = mix(deep, top, pow(h, 1.6));
+      col += top * 0.35 * smoothstep(5.0, 9.5, vW.y);                                     // glow just under the surface
+      col += vec3(0.9, 1.0, 0.95) * caustic(mod(vW.xy * vec2(0.22, 0.6), 6.2831) - 250.0, uT * 0.8) * 0.10 * smoothstep(6.0, 9.5, vW.y);
+      col += vec3(0.85, 0.97, 0.92) * shafts(vW.xy, uT * 2.5) * light * smoothstep(-9.0, 8.0, vW.y);
+      gl_FragColor = vec4(col, 1.0);
+      #include <colorspace_fragment>
+    }` });
+const back = new THREE.Mesh(new THREE.PlaneGeometry(90, 40), backMat); back.position.set(0, 0, -14); back.renderOrder = -1; scene.add(back);
+
+// sand floor with caustics dancing on it
+
+const sandGeo = new THREE.PlaneGeometry(60, 18, 160, 60).rotateX(-Math.PI / 2).translate(0, 0, -6);   // from the back (z -15) to the front glass (z 3)
+{ const p = sandGeo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i);
+  p.setY(i, Math.sin(x * 0.9 + z * 0.4) * 0.08 + Math.sin(z * 1.7 - x * 0.3) * 0.05 + Math.sin(x * 3.1) * 0.015 - Math.max(0, -z - 2) * 0.06); } sandGeo.computeVertexNormals(); }
+const sandMat = new THREE.MeshStandardMaterial({ color: '#a8916a', roughness: 0.95 });
+const cu = { uT: { value: 0 }, uC: { value: 0.35 + 0.65 * day } };
+sandMat.onBeforeCompile = (sh) => {
+  Object.assign(sh.uniforms, cu);
+  sh.vertexShader = 'varying vec3 vW;\n' + sh.vertexShader.replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n vW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+  sh.fragmentShader = 'uniform float uT; uniform float uC; varying vec3 vW;\n' + CAUSTIC + '\n' + sh.fragmentShader.replace('#include <dithering_fragment>',
+    '#include <dithering_fragment>\n gl_FragColor.rgb += vec3(0.85, 0.95, 1.0) * caustic(mod(vW.xz * 1.6, 6.2831) - 250.0, uT) * 0.3 * uC;');
+};
+const sand = new THREE.Mesh(sandGeo, sandMat); scene.add(sand);
+
+// faint light sheet in front of the fish (additive, so it only ever brightens)
+const frontRays = new THREE.Mesh(new THREE.PlaneGeometry(40, 20), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false,
+  uniforms: { uT: backMat.uniforms.uT, light: { value: 0.035 + 0.05 * day } },
+  vertexShader: 'varying vec3 vW; void main(){ vW = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW,1.0); }',
+  fragmentShader: `uniform float uT; uniform float light; varying vec3 vW;
+    ${SHAFTS}
+    void main(){ float s = shafts(vW.xy * 1.9, uT * 2.5 + 3.0) * smoothstep(-4.0, 3.5, vW.y); gl_FragColor = vec4(vec3(0.85, 1.0, 0.95) * s * light, 1.0); }` }));
+frontRays.position.z = 1.6; frontRays.renderOrder = 9; scene.add(frontRays);
+
+// tiny specks hanging in the water (every real tank has them); they drift, sink a little, and fade with distance
+const speckTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.35, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function speckCloud(n, zMin, zMax, size, opacity) {
+  const pos = new Float32Array(n * 3), seed = new Float32Array(n);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() * 2 - 1) * 12; pos[i * 3 + 1] = Math.random() * 9 - 4.5; pos[i * 3 + 2] = zMin + Math.random() * (zMax - zMin); seed[i] = Math.random() * 100; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ map: speckTex, color: '#eef8f2', size, sizeAttenuation: true, transparent: true, opacity: opacity * (0.6 + 0.4 * day), depthWrite: false }));
+  pts.userData = { seed, n }; pts.frustumCulled = false; pts.renderOrder = 8; scene.add(pts); return pts;
+}
+const specks = speckCloud(650, -9, 3, 0.035, 0.55);      // fine silt through the whole tank
+const blurSpecks = speckCloud(22, 4.5, 8, 0.22, 0.10);   // a few big soft ones right by the glass, out of focus
+function driftSpecks(pts, t, dt) {
+  const p = pts.geometry.attributes.position, sd = pts.userData.seed;
+  for (let i = 0; i < pts.userData.n; i++) {
+    let x = p.getX(i) + Math.sin(t * 0.11 + sd[i]) * 0.0016 * MOTION, y = p.getY(i) + (Math.sin(t * 0.23 + sd[i] * 1.7) * 0.0012 - 0.0009) * MOTION;
+    if (y < -4.8) y = 4.6; if (x > 12) x = -12; if (x < -12) x = 12;
+    p.setX(i, x); p.setY(i, y);
+  }
+  p.needsUpdate = true;
+}
+
+/* ---------------------------------------------------------------- fish */
+const sim = RESIDENTS.map((r) => {
+  const fish = new Fish(r.model, r.id), P = personality(r.id);
+  const scale = THREE.MathUtils.clamp(r.inches * 0.3, 0.6, 1.7);
+  fish.group.scale.setScalar(scale); fish.group.traverse((o) => { o.userData.res = r; }); scene.add(fish.group);
+  const s = { r, fish, P, scale, wave: P.a, vel: new THREE.Vector3((Math.random() - 0.5) * 0.4, 0, 0), goal: null, goalAt: 0, dash: 1,
+    restAt: 3 + Math.random() * P.restEvery, restUntil: 0, foodCheck: 0, target: null, gulp: 0, glideUntil: 0,
+    pos: new THREE.Vector3((Math.random() * 2 - 1) * 4, (Math.random() * 2 - 1) * 1.5, -2 + Math.random() * 3) };
+  return s;
+});
+const fishGroups = sim.map((s) => s.fish.group);
+
+/* ---------------------------------------------------------------- food */
+const FOOD_GEO = new THREE.IcosahedronGeometry(0.055, 1), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#b5652b', roughness: 0.7 });
+const food = [];
+function dropFood(at) {
+  const n = 7 + Math.floor(Math.random() * 5);
+  for (let i = 0; i < n && food.length < 80; i++) {
+    const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT); m.scale.setScalar(0.01);
+    const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.7));
+    m.position.copy(p); scene.add(m);
+    food.push({ m, pos: p, born: clock, sink: 0.22 + Math.random() * 0.15, ph: Math.random() * 6, landed: 0, dead: false });
+  }
+}
+
+/* ---------------------------------------------------------------- pointer: feed, look, meet */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let hoverRes = null, openRes = null;
+const LOOK_CURSOR = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="13" cy="13" r="9" fill="#fff" fill-opacity=".55" stroke="#1d1410" stroke-width="3"/><path d="M20 20l8 8" stroke="#1d1410" stroke-width="4" stroke-linecap="round"/><path d="M9 11a5 5 0 0 1 5-4" stroke="#F46A25" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>')}") 13 13, pointer`;
+function pick(e) {
+  const r = canvas.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera); const hit = ray.intersectObjects(fishGroups, true)[0]; return hit ? hit.object.userData.res : null;
+}
+canvas.addEventListener('pointermove', (e) => { hoverRes = pick(e); canvas.style.cursor = hoverRes ? LOOK_CURSOR : 'crosshair'; });
+canvas.addEventListener('pointerleave', () => { hoverRes = null; });
+const hint = document.getElementById('hint'), bubble = document.getElementById('bubble');
+canvas.addEventListener('click', (e) => {
+  const res = pick(e);
+  if (res) { openBubble(res); return; }
+  closeBubble();
+  // food lands where you clicked, at the depth of the middle of the tank (never below the sand or above the surface)
+  const p = new THREE.Vector3(); ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), 0.3), p);
+  p.y = THREE.MathUtils.clamp(p.y, B.floor + 0.5, B.top - 0.15); p.x = THREE.MathUtils.clamp(p.x, -B.x, B.x);
+  dropFood(p); hint.classList.add('gone');
+});
+function openBubble(res) {
+  openRes = res;
+  bubble.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${res.name}</h2><div class="who">${res.kind}, ${res.inches} in</div>
+    <p>${res.say}</p><a href="collection.html">${res.review ? 'See fish like this one' : 'See fish for sale'}</a>`;
+  bubble.style.display = 'block'; bubble.querySelector('.x').addEventListener('click', closeBubble); bubble.querySelector('a').focus({ preventScroll: true });
+  placeBubble();
+}
+function closeBubble() { openRes = null; bubble.style.display = 'none'; }
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeBubble(); });
+function placeBubble() {   // beside the fish, never over it
+  if (!openRes) return;
+  const s = sim.find((x) => x.r === openRes), box = new THREE.Box3().setFromObject(s.fish.group);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const v = new THREE.Vector3(x, y, z).project(camera), px = ((v.x + 1) / 2) * innerWidth, py = ((1 - v.y) / 2) * innerHeight;
+    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py);
+  }
+  const w = bubble.offsetWidth, right = x1 + 22 + w < innerWidth - 8;
+  bubble.className = 'bubble ' + (right ? 'right' : 'left');
+  bubble.style.left = `${right ? x1 + 22 : Math.max(8, x0 - 22 - w)}px`;
+  bubble.style.top = `${THREE.MathUtils.clamp(y0, 80, innerHeight - bubble.offsetHeight - 8)}px`;
+}
+
+/* ---------------------------------------------------------------- each fish lives its own life */
+const tmp = new THREE.Vector3(), fwd = new THREE.Vector3();
+function think(s, t, dt) {
+  const P = s.P, hh = s.fish.hh * s.scale, rx = B.x - 0.5 * s.scale, lowY = B.floor + hh + 0.25, topY = B.top - hh - 0.05;
+  // food: each fish notices on its own schedule; greedy ones notice sooner
+  if (s.target && s.target.dead) s.target = null;
+  const gliding = t < s.glideUntil;   // just ate: coasting, not interested in more food yet
+  if (!s.target && !gliding && food.length && t > s.foodCheck) {
+    s.foodCheck = t + 0.3 + Math.random() * (2.2 - P.curious * 1.6);
+    if (Math.random() < 0.3 + P.curious * 0.6) {
+      let best = null, bd = 1e9; for (const f of food) { if (f.dead) continue; const d = f.pos.distanceTo(s.pos) * (0.7 + Math.random() * 0.6); if (d < bd) { bd = d; best = f; } }
+      s.target = best;
+    }
+  }
+  const resting = !s.target && !gliding && t < s.restUntil;
+  if (!s.target && !gliding && t > s.restAt) { s.restUntil = t + P.restFor; s.restAt = t + P.restEvery * (0.6 + Math.random() * 0.8); }
+  let goal, speed, face = null;
+  if (s.target) {   // swim straight at the pellet (along the line from fish to food, so it never circles) and stop with the mouth on it
+    face = fwd.subVectors(s.target.pos, s.pos); const dist = face.length(); face.divideScalar(dist || 1);
+    goal = tmp.copy(s.target.pos).addScaledVector(face, -0.45 * s.scale); speed = 1.9 + P.pace;
+    if (dist < 0.5 * s.scale + 0.16) { s.target.dead = true; s.target = null; s.gulp = 1; face = null; s.glideUntil = t + 1 + Math.random() * 2.5; }
+  }
+  if (gliding || (!s.target && t < s.glideUntil)) { goal = null; }
+  else if (s.target) { /* chasing, set above */ }
+  else if (resting) { goal = tmp.copy(s.pos).setY(s.pos.y - 0.02); speed = 0.15; }
+  else {
+    if (!s.goal || t > s.goalAt || s.pos.distanceTo(s.goal) < 0.25) {
+      const r = Math.random(); s.dash = r < 0.1 ? 2.2 : r < 0.35 ? 0.55 : 1;
+      const depth = THREE.MathUtils.clamp(P.depth + (Math.random() - 0.5) * 0.8, 0, 1);
+      s.goal = new THREE.Vector3((Math.random() * 2 - 1) * rx, THREE.MathUtils.lerp(lowY, topY, depth),
+        THREE.MathUtils.clamp(P.front * 4 - 0.6 + (Math.random() * 2 - 1) * 1.8, B.zb, B.zf));
+      s.goalAt = t + 3 + (Math.random() * 8) / P.pace;
+    }
+    goal = s.goal; speed = 0.75 * P.pace * s.dash;
+  }
+  const coasting = !goal;
+  let want;
+  if (coasting) want = tmp.copy(s.vel).multiplyScalar(0.15);   // glide: momentum slowly bleeds away
+  else { want = tmp.subVectors(goal, s.pos); const d = want.length(); if (d > 1e-4) want.multiplyScalar(Math.min(speed, d * 1.6) / d); else want.set(0, 0, 0); }
+  // personal space (gentle, so a crowd at the food doesn't shove each other into spins)
+  for (const o of sim) if (o !== s) { const away = s.pos.clone().sub(o.pos), dd = away.length(), gap = (s.scale + o.scale) * 0.5;
+    if (dd < gap && dd > 1e-3) want.addScaledVector(away, ((gap - dd) / dd) * (s.target ? 0.5 : 1.5)); }
+  s.vel.lerp(want, Math.min(1, dt * (coasting ? 0.7 : s.target ? 3 : 1.6)));
+  s.pos.addScaledVector(s.vel, dt * MOTION);
+  s.pos.x = THREE.MathUtils.clamp(s.pos.x, -rx, rx); s.pos.y = THREE.MathUtils.clamp(s.pos.y, lowY, topY); s.pos.z = THREE.MathUtils.clamp(s.pos.z, B.zb, B.zf);
+  const g = s.fish.group; g.position.copy(s.pos);
+  const hv = Math.hypot(s.vel.x, s.vel.z);
+  // heading: face the food while chasing it, otherwise the way it's swimming; keeps its heading while gliding.
+  // Turning is capped (about 170 degrees a second), so a jostle can never whip it round.
+  const head = face ? Math.atan2(-face.z, face.x) : hv > 0.08 && !resting && !coasting ? Math.atan2(-s.vel.z, s.vel.x) : null;
+  if (head !== null) { let df = head - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += THREE.MathUtils.clamp(df * dt * 3, -3 * dt, 3 * dt); }
+  const pitch = THREE.MathUtils.clamp(Math.atan2(face ? face.y : s.vel.y, Math.max(face ? Math.hypot(face.x, face.z) : hv, 0.15)) * 0.7, -0.5, 0.5) + P.tilt;
+  g.rotation.z += (pitch - g.rotation.z) * Math.min(1, dt * (coasting ? 1 : 2.5));
+  const effort = coasting ? 0.15 : resting ? 0.25 : THREE.MathUtils.clamp(0.5 + s.vel.length() * 0.9, 0.5, 1.8);
+  s.wave += dt * P.beat * 6.283 * (0.45 + effort * 0.55) * MOTION;
+  s.fish.update(s.wave, 0.045 * P.wiggle * effort);
+  s.gulp = Math.max(0, s.gulp - dt * 4);
+  g.scale.setScalar(s.scale * (1 + Math.sin(s.gulp * Math.PI) * 0.06));
+  s.fish.outline(s.r === hoverRes || s.r === openRes, 4.5 * PR, canvas.width, canvas.height);
+}
+
+/* ---------------------------------------------------------------- loop */
+let clock = 0, last = performance.now();
+fitBounds(); addEventListener('resize', fitBounds);
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; const t = clock;
+  cu.uT.value = t * 0.35 * MOTION; signMat.uniforms.uT.value = t * 0.35 * MOTION;
+  sand.position.y = B.floor - 0.1;
+  backMat.uniforms.uT.value = t * 0.35 * MOTION;
+  driftSpecks(specks, t, dt); driftSpecks(blurSpecks, t, dt);
+  // food sinks, wobbling, rests on the sand a while, then dissolves
+  for (const f of food) {
+    const age = t - f.born;
+    if (!f.dead) {
+      if (f.pos.y > B.floor + 0.08) { f.pos.y -= f.sink * dt * MOTION; f.pos.x += Math.sin(t * 2 + f.ph) * 0.003; }
+      else if (!f.landed) f.landed = t;
+      if (f.landed && t - f.landed > 9) f.dead = true;
+    }
+    f.m.position.copy(f.pos); f.m.scale.setScalar(f.dead ? 0 : Math.min(1, age * 6));
+  }
+  for (let i = food.length - 1; i >= 0; i--) if (food[i].dead) { scene.remove(food[i].m); food.splice(i, 1); }
+  for (const s of sim) think(s, t, dt);
+  placeBubble();
+  renderer.render(scene, camera);
+});
+window.__home = { sim, food, B, scene, sand, surface, camera, THREE };   // for checks in the browser console
+</script>
+</body>
+</html>
