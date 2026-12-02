@@ -441,23 +441,24 @@ import { loadModels, Fish, personality } from './fishkit.js';
    YOUR NUMBERS. Put your real prices and costs here (null = not given yet, shows as a dashed orange box).
    ===================================================================================== */
 const MONEY = {
-  fishPerMonth: null,          // e.g. 5
-  avgPrice: null,              // e.g. 1500 (₱)
+  // ESTIMATES for now (2026-12-02): change any number and the tables, calculator and payback chart update by themselves
+  fishPerMonth: 5,
+  avgPrice: 1500,              // ₱, mix of budget juveniles and show-grade adults
   paymentFee: 0.025,           // PayMongo GCash rate 2.5% (developers.paymongo.com, fees & rates); change if you mostly use COD/meet-up
   startup: [
-    ['Breeding tanks, filters, air pumps', null],
-    ['PC with RTX 5070 for 3D models (already owned)', null],
-    ['Domain name, 1 year', null],
-    ['DTI business name registration', null],
-    ["Mayor's permit, barangay clearance, BIR", null],
-    ['Starter packing supplies (bags, oxygen, boxes)', null],
+    ['Breeding tanks, filters, air pumps', 15000],
+    ['PC with RTX 5070 for 3D models (already owned)', 0],
+    ['Domain name, 1 year', 700],
+    ['DTI business name registration (city scope)', 530],
+    ["Mayor's permit, barangay clearance, BIR", 3000],
+    ['Starter packing supplies (bags, oxygen, boxes)', 1500],
   ],
   monthly: [
-    ['Website hosting + database', null],
-    ['Electricity (tanks + PC)', null],
-    ['Fish food + water treatment', null],
-    ['Packing materials', null],
-    ['Facebook / TikTok ads', null],
+    ['Website hosting + database (free tiers at launch)', 0],
+    ['Electricity (tanks + PC)', 1200],
+    ['Fish food + water treatment', 600],
+    ['Packing materials', 400],
+    ['Facebook / TikTok ads', 500],
   ],
 };
 
@@ -470,9 +471,9 @@ const SLIDES = [
   { name: 'Research', t: 50, notes: `(Click the bubbles one by one.)\n\nThe Philippines' digital economy is projected to reach 36 billion US dollars in 2025, and it was Southeast Asia's fastest-growing in 2024.\n\nThe global ornamental fish market is about 6.7 billion dollars and growing.\n\nThe Philippines is already among the top ornamental fish exporters, and goldfish are mostly bred by backyard breeders like us.\n\nAnd 3D product views work: one pet-product brand saw 40% more orders and 5% fewer returns after adding 3D.` },
   { name: 'Live demo', t: 100, notes: `This is the working prototype.\n\nHOME: the whole page is an aquarium. (Click the water.) The fish come and eat. Each fish has its own personality, not one per breed.\n\nCOLLECTIONS: (switch tab) sale, new and featured tanks. Click a fish and its card opens right beside it. Filter by breed and every fish gets its own cube tank.\n\nGUIDES: care guides with live tanks. (Drag the water-change slider) the water turns green and the fish slow down.\n\nUnder the hood: Next.js, Supabase, Vercel, PayMongo for GCash and Maya.` },
   { name: 'Photo to 3D twin', t: 50, notes: `How does a fish get its twin?\n\nI upload photos. Our own GPU runs Hunyuan3D, a free AI model, and builds the 3D fish.\n\nBut AI gives a ranchu one flat tail. (Click "Run the tail fix".) Our Blender script finds the tail and splits it into the twin tail a real ranchu has. Automatically, for every fish.\n\nThen I approve it, and it's live. No 3D artist, no paid software.` },
-  { name: 'Business model', t: 50, notes: `We make money by selling fish at fixed prices, plus a packing and shipping fee.\n\nWe breed our own stock, so there's no supplier cost, and the 3D models only cost electricity.\n\n(Move the sliders.) For example, at [x] fish a month at about [price] each, after payment fees and running costs, we keep [net] a month.\n\nLater: a marketplace for other local breeders, and care supplies.` },
+  { name: 'Business model', t: 50, notes: `We make money by selling fish at fixed prices, plus a packing and shipping fee.\n\nWe breed our own stock, so there's no supplier cost, and the 3D models only cost electricity.\n\n(Move the sliders.) For example, at 5 fish a month at about 1,500 pesos each, after payment fees and running costs, we keep about 4,600 pesos a month.\n\nLater: a marketplace for other local breeders, and care supplies.` },
   { name: 'Development plan', t: 35, notes: `Planning, mockups and the 3D pipeline are done; you've just seen them.\n\nNext is building the real site, then payments, shipping and DTI/BIR registration, then a soft launch to local hobbyists before going wider.` },
-  { name: 'Cost & benefit', t: 50, notes: `Start-up costs are small because I already have the tanks and the PC.\n\nRunning costs are mostly hosting, electricity, food and packing.\n\n(Point at the chart.) We earn back the start-up cost in about [n] months.\n\nThe benefits: buyers get no surprises, we get fewer disputes, and local breeders reach the whole country.` },
+  { name: 'Cost & benefit', t: 50, notes: `Start-up costs are small because I already have the tanks and the PC.\n\nRunning costs are mostly hosting, electricity, food and packing.\n\n(Point at the chart.) Start-up costs about 20,700 pesos, and running costs about 2,700 a month. We earn back the start-up cost by month 5.\n\nThe benefits: buyers get no surprises, we get fewer disputes, and local breeders reach the whole country.` },
   { name: 'Feasibility', t: 40, notes: `Is it feasible? Technically, it already runs. Financially, fixed costs are low and we own the stock. And the market is growing and wants proof before paying.\n\n(Tap the growth steps.) To grow: more tanks, a breeder marketplace, supplies, a mobile app with AR, and shipping nationwide.` },
   { name: 'Q&A', t: 20, notes: `Thank you. Salamat po!\n\nI'm happy to take questions. (Feed the fish while you listen.)` },
 ];
