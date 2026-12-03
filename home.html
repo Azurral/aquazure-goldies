@@ -104,7 +104,7 @@ const RESIDENTS = [
   { id: 102, model: 'calico', name: 'Pixel', kind: 'Calico ranchu', inches: 3.6, say: 'Every scale a different colour. No two calicos match.' },
   { id: 103, model: 'oranda', name: 'Captain', kind: 'Oranda, red and white', inches: 5.0, say: 'First at the food, every single time.' },
   { id: 104, model: 'ryukin', name: 'Sunny', kind: 'Ryukin, red', inches: 3.9, say: 'High back, long fins, never sits still.' },
-  { id: 107, model: 'redcap', name: 'Kiko', kind: 'Oranda, red cap', inches: 3.3, say: '"Packed so well, not a single torn fin." Jen, Manila', review: true },
+  { id: 107, model: 'redcap', name: 'Kiko', kind: 'Ranchu, red cap', inches: 3.3, say: '"Packed so well, not a single torn fin." Jen, Manila', review: true },
 ];
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
   redcap: 'models/redcap_oranda.glb.wasm' }, ({ frac }) => { document.getElementById('loadPct').textContent = `Filling the tank… ${Math.round(frac * 100)}%`; });
