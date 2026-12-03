@@ -197,13 +197,14 @@
   .calc .out .big strong { font-size:34px; color:#b8460f; }
 
   /* 9 timeline */
-  .timeline { position:relative; max-width:1300px; display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; padding-top:34px; }
+  .timeline { position:relative; max-width:min(1300px, calc(100vw - 280px)); display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:14px; padding-top:34px; }
   .timeline::before { content:''; position:absolute; left:0; right:0; top:14px; height:4px; border-radius:2px; background:linear-gradient(90deg, var(--orange) var(--done), rgba(255,255,255,.25) var(--done)); }
   .phase { position:relative; }
   .phase::before { content:''; position:absolute; top:-28px; left:6px; width:16px; height:16px; border-radius:50%; background:#fff; border:3px solid var(--ink); }
   .phase.done::before { background:var(--orange); }
   .phase .win-body p { font-size:14px; }
-  .phase .when { font-size:12px; font-weight:400; opacity:.9; margin-left:auto; }
+  .phase .win-bar { flex-direction:column; align-items:flex-start; gap:2px; }
+  .phase .when { white-space:nowrap; font-size:12px; font-weight:400; opacity:.9; }
   .swimmer { position:absolute; top:-6px; left:var(--done); width:44px; transform:translateX(-50%) scaleX(-1); transition:left 1.6s cubic-bezier(.3,.8,.3,1); }
 
   /* 10 costs */
@@ -221,10 +222,7 @@
   .meter i { display:block; height:100%; width:0; background:var(--orange); transition:width 1.4s .3s cubic-bezier(.2,.8,.2,1); }
   .slide.active .meter i { width:var(--v); }
   .growth { display:flex; gap:12px; flex-wrap:wrap; max-width:1300px; }
-  .growth .g { padding:10px 14px; border-radius:12px; border:2px dashed rgba(255,255,255,.55); font-size:16px; cursor:pointer; transition:.3s; background:rgba(255,255,255,.06); }
-  .growth .g b { display:block; font-size:12px; color:var(--mint); }
-  .growth .g.on { background:var(--cream); color:var(--ink); border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); }
-  .growth .g.on b { color:var(--orange); }
+  .growth .g { padding:12px 16px; border-radius:12px; font-size:17px; background:var(--cream); color:var(--ink); border:2px solid var(--ink); box-shadow:4px 4px 0 var(--ink); }
 
   /* 12 end */
   #s11 { display:block; padding:0; }
@@ -463,12 +461,12 @@ Blender quit</pre></div><canvas id="jtank" aria-label="The finished ranchu swimm
     <div class="win"><div class="win-bar">Financial</div><div class="win-body"><div class="meter"><i style="--v:75%"></i></div><p><b>Low fixed costs.</b> We breed our own stock, so there's no supplier cost, and hosting starts free.</p></div></div>
     <div class="win"><div class="win-bar">Market</div><div class="win-body"><div class="meter"><i style="--v:70%"></i></div><p>PH e-commerce is growing fast, and buyers want <b>proof</b> before paying. Real listings and a DOA guarantee give it.</p></div></div>
   </div>
-  <p class="lead" style="margin-bottom:12px">Grow the tank (tap each step):</p>
+  <p class="lead" style="margin-bottom:12px">How we'll grow next:</p>
   <div class="growth" id="growth">
-    <div class="g" data-n="2"><b>Year 1</b>More breeding tanks</div>
-    <div class="g" data-n="4"><b>Year 2</b>Breeder marketplace</div>
-    <div class="g" data-n="6"><b>Year 2</b>Care supplies shop</div>
-    <div class="g" data-n="10"><b>Year 3+</b>Visayas & Mindanao shipping, export</div>
+    <div class="g">More breeding tanks</div>
+    <div class="g">Breeder marketplace</div>
+    <div class="g">Care supplies shop</div>
+    <div class="g">Visayas & Mindanao shipping, export</div>
   </div>
 </section>
 
@@ -538,9 +536,9 @@ const SLIDES = [
   { name: 'Live demo', t: 100, notes: `This is the working website.\n\nHOME: our aquarium, with our own fish. (Click the water.) They come and eat.\n\nCOLLECTIONS: (switch tab) every fish for sale, with sale, new and featured tanks. Click a fish to see its details and price. Filters let you search by breed, colour, size and age.\n\nGUIDES: care guides with live tanks. (Drag the water-change slider.)\n\nWhat makes us different from Shopee or Facebook sellers: every fish swims in its own 3D tank.\n\nIt's built with Next.js and Supabase, and PayMongo for GCash and Maya.` },
   { name: 'Where they come from', t: 45, notes: `You might be wondering where these cute little goldies came from.\n\n(Click each step as you talk.)\n\nStep 1: this is the photo we gave the AI. Step 2: a free AI on our own PC turns it into a 3D model in minutes, but with one flat tail. Step 3: our own script fixes it: faces it forward, sizes it, and splits the tail into a proper twin tail. Step 4: it swims in its own tank in the shop.\n\nNo 3D artist, no paid software. It's what makes our shop look and feel different from every other online seller.` },
   { name: 'Business model', t: 50, notes: `We make money by selling fish at fixed prices, plus a packing and shipping fee.\n\nWe breed our own stock, so there's no supplier cost.\n\n(Move the sliders.) For example, at 5 fish a month at about 1,500 pesos each, after payment fees and running costs, we keep about 4,800 pesos a month.\n\nLater: a marketplace for other local breeders, and care supplies.` },
-  { name: 'Development plan', t: 35, notes: `Planning, the website mockups and the 3D showcase are done; you've just seen them.\n\nNext is building the real site, then payments, shipping and DTI/BIR registration, then a soft launch to local hobbyists before going wider.` },
+  { name: 'Development plan', t: 35, notes: `Planning, the website mockups and the 3D showcase are done; you've just seen them.\n\nThe rest is in progress. Next is building the real site, then online payments, shipping and DTI/BIR registration, then a soft launch to local hobbyists before going wider.` },
   { name: 'Cost & benefit', t: 50, notes: `Most of the start-up money goes into breeding tanks, filters and air pumps, plus registration and permits.\n\nRunning costs are the electricity and water bill, fish food and packing. Hosting starts free.\n\n(Point at the chart.) Start-up costs about 15,700 pesos, and running costs about 2,500 a month. At 5 fish a month, we earn back the start-up cost by month 4.\n\nThe benefits: buyers get no surprises, we get fewer disputes, and local breeders reach the whole country.` },
-  { name: 'Feasibility', t: 40, notes: `Is it feasible? Technically, the website you saw already runs. Financially, fixed costs are low and we own the stock. And the market is growing, and buyers want proof before paying, which real listings and a DOA guarantee give them.\n\n(Tap the growth steps.) To grow: more tanks, a breeder marketplace, care supplies, and shipping nationwide.` },
+  { name: 'Feasibility', t: 40, notes: `Is it feasible? Technically, the website you saw already runs. Financially, fixed costs are low and we own the stock. And the market is growing, and buyers want proof before paying, which real listings and a DOA guarantee give them.\n\nTo grow: more tanks, a breeder marketplace, care supplies, and shipping nationwide.` },
   { name: 'Q&A', t: 20, notes: `Thank you!\n\nI'm happy to take questions. (Every 30 seconds to a minute the fish get a few pellets while you talk.)` },
 ];
 
@@ -553,14 +551,14 @@ const SOURCES = [
   { big: 'Top', small: 'PH is one of the top aquarium fish exporters', s: 180, x: 72, y: 8, cite: 'DA-National Fisheries Research and Development Institute (23 Jul 2024). Advancing ornamental fishkeeping industry through research and development.', url: 'https://nfrdi.da.gov.ph/2024/07/23/feature-advancing-ornamental-fishkeeping-industry-through-research-and-development/' },
 ];
 
-/* development phases (proposed: change the weeks to your real plan) */
+/* development phases */
 const PLAN = [
   { name: 'Planning & mockups', when: 'Done', done: true, text: 'Features, look and feel, 3D catalog, home aquarium, guides.' },
   { name: '3D showcase', when: 'Done', done: true, text: 'Every fish gets a 3D twin for the shop, made free on our own PC.' },
-  { name: 'Build the real site', when: '6 weeks', text: 'Next.js + Supabase: listings, accounts, cart, admin, reviews.' },
-  { name: 'Payments & shipping', when: '2 weeks', text: 'PayMongo (GCash, Maya, cards), COD, courier, packing tests. DTI + BIR registration.' },
-  { name: 'Soft launch', when: '2 weeks', text: 'Baguio/Benguet hobbyists first; fix what they find.' },
-  { name: 'Grow', when: 'Month 4+', text: 'Luzon-wide shipping, ads, then the breeder marketplace.' },
+  { name: 'Build the real site', when: 'In progress', text: 'Next.js + Supabase: listings, accounts, cart, admin, reviews.' },
+  { name: 'Payments & shipping', when: 'In progress', text: 'PayMongo online payments, courier, packing tests. DTI + BIR registration.' },
+  { name: 'Soft launch', when: 'In progress', text: 'Baguio/Benguet hobbyists first; fix what they find.' },
+  { name: 'Grow', when: 'In progress', text: 'Luzon-wide shipping, then the breeder marketplace.' },
 ];
 
 /* ===================================================================================== presenter view */
@@ -1001,9 +999,6 @@ cFish.addEventListener('input', calc); cPrice.addEventListener('input', calc); c
 document.getElementById('timeline').innerHTML = PLAN.map((p) => `<div class="phase ${p.done ? 'done' : ''}"><div class="win"><div class="win-bar">${p.name}<span class="when">${p.when}</span></div><div class="win-body"><p>${p.text}</p></div></div></div>`).join('')
   + '<img class="swimmer" src="img/logo.png" alt="">';
 
-/* growth steps light up one by one */
-document.getElementById('growth').addEventListener('click', (e) => { const g = e.target.closest('.g'); if (!g) return; g.classList.toggle('on');
-  const n = document.querySelectorAll('#growth .g.on').length; fryFree(new THREE.Vector3(0, 0, -5)); fryS.forEach((f, i) => f.orb.setLength(0.6 + (i % 10 < 2 + n * 1.6 ? 2.6 : 1.0))); });
 
 /* ===================================================================================== loop */
 function resize() { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); placeSign(); B.x = Math.tan(THREE.MathUtils.degToRad(21)) * 14 * camera.aspect * 0.8; }
