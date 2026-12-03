@@ -177,7 +177,7 @@
       <div class="play">
         <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish slow down in cold water and speed up in warm water."></canvas>
         <div class="controls">
-          <label for="temp">Water temperature <input id="temp" type="range" min="10" max="34" value="22"><output id="tempOut" for="temp">22 °C</output></label>
+          <label for="tempC">Water temperature <input id="tempC" type="range" min="10" max="34" value="22"><output id="tempOut" for="tempC">22 °C</output></label>
           <p class="status" id="tempStatus" aria-live="polite"></p>
         </div>
       </div>
@@ -281,7 +281,7 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
 
 /* temperature: cold slows them right down, too warm makes them restless */
 {
-  const temp = document.getElementById('temp'), out = document.getElementById('tempOut'), st = document.getElementById('tempStatus');
+  const temp = document.getElementById('tempC'), out = document.getElementById('tempOut'), st = document.getElementById('tempStatus');
   const tank = new MiniTank({ canvas: document.getElementById('t-temp'), hx: 1.6, fish: [ALL[4], ALL[3], ALL[0]] });
   const paceAt = (c) => c < 20 ? THREE.MathUtils.mapLinear(Math.max(c, 10), 10, 20, 0.15, 0.9) : c <= 24 ? 1 : THREE.MathUtils.mapLinear(Math.min(c, 34), 24, 34, 1.05, 1.9);
   let pace = paceAt(+temp.value);
