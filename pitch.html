@@ -284,7 +284,6 @@
   <div class="under" id="s0under">
     <p class="who"><img src="img/logo.png" alt="Aquazure Goldies logo">Startup e-business proposal · WMADE 4</p>
     <p class="name">Sean Earl A. Rosalejos</p>
-    <span class="feed">Feeding time now and then · press → to dive</span>
   </div>
 </section>
 
@@ -341,7 +340,8 @@
 <!-- 5. RESEARCH -------------------------------------------------------- -->
 <section class="slide" id="s4" aria-labelledby="h4x">
   <p class="kicker">Related research and industry references</p>
-  <h2 id="h4x">The water is warm.</h2>
+  <h2 id="h4x">The market is ready.</h2>
+  <p class="lead" style="margin:6px 0 0;max-width:60ch">Filipinos already shop online, they want sellers they can trust, and the fish trade is growing.</p>
   <div class="bubbles" id="bubbles"></div>
 </section>
 
@@ -531,7 +531,7 @@ const SLIDES = [
   { name: 'The startup', t: 45, notes: `Aquazure Goldies is an online shop for goldfish. You browse real fish, pay online, and get yours delivered alive.\n\nIt's for Filipino fish keepers who want good goldfish without the trip to a pet shop.\n\nYou pick a fish on the website, pay online, we pack it with oxygen, and it arrives at your door.` },
   { name: 'The problem', t: 60, notes: `Think about how people buy a goldfish today: they still have to go to a pet shop.\n\nThat costs time and fare to get there, and when you arrive, the fish you wanted may already be sold.\n\nThat's a lot of time and hassle just to bring home one fish.` },
   { name: 'Our solution', t: 45, notes: `Aquazure lets you buy your goldfish online instead.\n\nYou shop from home, any time, with no trip and no fare.\n\nAnd you see the exact fish you get. Every listing is one real fish: clear photos, its length, age and gender. (Hover the photo to inspect it.)\n\nWe breed it ourselves and check its health before it ships. It travels in oxygen and insulated boxes, and if it arrives dead, we replace it or refund you.\n\nPaying is easy, and we're still there after you buy, with care guides and chat.` },
-  { name: 'Research', t: 45, notes: `(Click the bubbles one by one.)\n\nThe Philippines' digital economy is projected to reach 36 billion US dollars in 2025, and it was Southeast Asia's fastest-growing in 2024. People are used to buying online.\n\nBut trust is a problem: 42% of DTI's consumer complaints in 2023 were about online transactions.\n\nThe global ornamental fish market is about 6.7 billion dollars and growing, and the Philippines is already among the top exporters, with goldfish mostly bred by backyard breeders like us.` },
+  { name: 'Research', t: 45, notes: `(Click a bubble to show its source.)\n\nThe market is ready.\n\nThe Philippine online economy reached 36 billion dollars in 2025, the fastest-growing in Southeast Asia.\n\nBut 42% of DTI complaints in 2023 were about online buying, so people want sellers they can trust.\n\nAnd the world aquarium fish market is 6.7 billion dollars and growing, with the Philippines already a top exporter.` },
   { name: 'Live demo', t: 100, notes: `This is the working website.\n\nHOME: our aquarium, with our own fish. (Click the water.) They come and eat.\n\nCOLLECTIONS: (switch tab) every fish for sale, with sale, new and featured tanks. Click a fish to see its details and price. Filters let you search by breed, colour, size and age.\n\nGUIDES: care guides with live tanks. (Drag the water-change slider.)\n\nWhat makes us different from Shopee or Facebook sellers: every fish swims in its own 3D tank.\n\nIt's built with Next.js and Supabase, and PayMongo for GCash and Maya.` },
   { name: 'Where they come from', t: 45, notes: `You might be wondering where these cute little goldies came from.\n\n(Click each step as you talk.)\n\nStep 1: this is the photo we gave the AI. Step 2: a free AI on our own PC turns it into a 3D model in minutes, but with one flat tail. Step 3: our own script fixes it: faces it forward, sizes it, and splits the tail into a proper twin tail. Step 4: it swims in its own tank in the shop.\n\nNo 3D artist, no paid software. It's what makes our shop look and feel different from every other online seller.` },
   { name: 'Business model', t: 50, notes: `We make money by selling fish at fixed prices, plus a packing and shipping fee.\n\nWe breed our own stock, so there's no supplier cost.\n\n(Move the sliders.) For example, at 5 fish a month at about 1,500 pesos each, after payment fees and running costs, we keep about 4,800 pesos a month.\n\nLater: a marketplace for other local breeders, and care supplies.` },
@@ -543,11 +543,11 @@ const SLIDES = [
 
 /* research bubbles: one strong number each, click for the full citation */
 const SOURCES = [
-  { big: '$36B', small: 'PH digital economy, 2025 (+16%)', s: 210, x: 2, y: 4, cite: 'Google, Temasek & Bain & Company (2025). e-Conomy SEA 2025: Philippines report.', url: 'https://services.google.com/fh/files/misc/philippines_e_conomy_sea_2025_report.pdf' },
-  { big: '#1', small: 'fastest-growing internet economy in SEA, 2024', s: 170, x: 20, y: 46, cite: 'Department of Trade and Industry (2024). PH reclaims title as Southeast Asia\'s fastest-growing internet economy.', url: 'https://dti.gov.ph/news/ph-reclaims-title-as-southeast-asias-fastest-growing-internet-economy' },
-  { big: '42%', small: 'of 28,824 DTI complaints (2023) were online', s: 190, x: 33, y: 2, cite: 'Philstar (19 Mar 2024). Consumer complaints rise in 2023 – DTI.', url: 'https://www.philstar.com/business/2024/03/19/2341515/consumer-complaints-rise-2023-dti' },
-  { big: '$6.7B', small: 'global ornamental fish market, 2024 → $12B by 2033', s: 220, x: 50, y: 34, cite: 'IMARC Group (2025). Ornamental Fish Market: Global Industry Trends, Share, Size, Growth, Opportunity and Forecast 2025–2033.', url: 'https://imarcgroup.com/ornamental-fish-market' },
-  { big: 'Top', small: 'PH among the largest ornamental fish exporters', s: 180, x: 72, y: 8, cite: 'DA-National Fisheries Research and Development Institute (23 Jul 2024). Advancing ornamental fishkeeping industry through research and development.', url: 'https://nfrdi.da.gov.ph/2024/07/23/feature-advancing-ornamental-fishkeeping-industry-through-research-and-development/' },
+  { big: '$36B', small: 'Philippine online economy in 2025, up 16%', s: 210, x: 2, y: 4, cite: 'Google, Temasek & Bain & Company (2025). e-Conomy SEA 2025: Philippines report.', url: 'https://services.google.com/fh/files/misc/philippines_e_conomy_sea_2025_report.pdf' },
+  { big: '#1', small: 'PH grew the fastest online in Southeast Asia (2024)', s: 170, x: 20, y: 46, cite: 'Department of Trade and Industry (2024). PH reclaims title as Southeast Asia\'s fastest-growing internet economy.', url: 'https://dti.gov.ph/news/ph-reclaims-title-as-southeast-asias-fastest-growing-internet-economy' },
+  { big: '42%', small: 'of DTI complaints in 2023 were about online buying', s: 190, x: 33, y: 2, cite: 'Philstar (19 Mar 2024). Consumer complaints rise in 2023 – DTI.', url: 'https://www.philstar.com/business/2024/03/19/2341515/consumer-complaints-rise-2023-dti' },
+  { big: '$6.7B', small: 'world aquarium fish market in 2024, heading to $12B', s: 220, x: 50, y: 34, cite: 'IMARC Group (2025). Ornamental Fish Market: Global Industry Trends, Share, Size, Growth, Opportunity and Forecast 2025–2033.', url: 'https://imarcgroup.com/ornamental-fish-market' },
+  { big: 'Top', small: 'PH is one of the top aquarium fish exporters', s: 180, x: 72, y: 8, cite: 'DA-National Fisheries Research and Development Institute (23 Jul 2024). Advancing ornamental fishkeeping industry through research and development.', url: 'https://nfrdi.da.gov.ph/2024/07/23/feature-advancing-ornamental-fishkeeping-industry-through-research-and-development/' },
 ];
 
 /* development phases (proposed: change the weeks to your real plan) */
