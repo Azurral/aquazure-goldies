@@ -219,8 +219,8 @@ document.getElementById('filters').removeAttribute('aria-busy'); document.getEle
 /* ---------------------------------------------------------------- filters (same groups as the old shop) */
 const FILTERS = [
   { key: 'avail', title: 'Availability', values: ['In stock', 'Sold out'], get: (f) => (f.sold ? 'Sold out' : 'In stock') },
-  { key: 'breed', title: 'Breed', values: ['Ranchu', 'Oranda', 'Ryukin', 'Telescope'], get: (f) => f.breed },
-  { key: 'type', title: 'Type', values: ['Ranchu', 'Lionchu', 'Dragonscale', 'Oranda', 'Rosetail', 'Veiltail', 'Shogun', 'Ryukin', 'Telescope', 'Black Moor'], get: (f) => f.type },
+  { key: 'breed', title: 'Breed', values: ['Ranchu', 'Oranda', 'Ryukin'], get: (f) => f.breed },
+  { key: 'type', title: 'Type', values: ['Ranchu', 'Lionchu', 'Dragonscale', 'Oranda', 'Rosetail', 'Veiltail', 'Shogun', 'Ryukin'], get: (f) => f.type },
   { key: 'color', title: 'Colour', values: [...new Set(FISH.map((f) => f.color))].sort(), get: (f) => f.color },
   { key: 'size', title: 'Size', values: Object.keys(SIZE_LABEL), label: (v) => SIZE_LABEL[v], get: (f) => sizeCat(f.inches) },
   { key: 'age', title: 'Age', values: AGES.map((a) => a[0]), get: (f) => ageBucket(f.age) },
