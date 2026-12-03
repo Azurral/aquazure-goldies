@@ -171,10 +171,11 @@
       <div class="text">
         <h2 id="h-temp">Steady beats perfect</h2>
         <p>Fancy goldfish are happiest between <strong>20 and 24 °C</strong>. Cold slows them right down: they eat less and sit on the bottom. Too warm, and the water holds less oxygen, so they gasp at the surface.</p>
+        <p>Only raise it above 24 °C on purpose: when you're <strong>grooming a fish</strong>, or <strong>feeding more than usual to push its growth</strong>. Warmer water speeds up how fast they eat and grow, but it also holds less oxygen, so give them an air stone and change the water more often while you do it. Once the growth push is over, bring it back down slowly.</p>
         <p>What hurts most is fast swings. Keep the tank away from windows and air-con, and use a heater with a thermostat on cool nights.</p>
       </div>
       <div class="play">
-        <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish slow down in cold water and get restless in hot water."></canvas>
+        <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish slow down in cold water and speed up in warm water."></canvas>
         <div class="controls">
           <label for="temp">Water temperature <input id="temp" type="range" min="10" max="34" value="22"><output id="tempOut" for="temp">22 °C</output></label>
           <p class="status" id="tempStatus" aria-live="polite"></p>
@@ -290,7 +291,7 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
     st.innerHTML = c < 16 ? `<b>Too cold.</b> They barely move and stop eating. Fine for a short winter rest outdoors, not for a home tank.`
       : c < 20 ? `A bit cool. They're slower and eat less. Bring it up to 20 °C.`
       : c <= 24 ? `Just right. Active, hungry and colourful.`
-      : c <= 28 ? `Warm. They're restless, and the water holds less oxygen. Add an air stone.`
+      : c <= 28 ? `<b>Warm: only on purpose.</b> Use this while grooming a fish or feeding extra to boost growth. They eat and grow faster, but the water holds less oxygen: add an air stone and change water more often.`
       : `<b>Too hot.</b> Watch for gasping at the surface. Cool the room and add strong aeration now.`;
   };
   temp.addEventListener('input', say); say();
