@@ -59,6 +59,7 @@
   .bubble::after { content:''; position:absolute; top:26px; width:16px; height:16px; background:var(--cream); border:3px solid var(--ink); transform:rotate(45deg); }
   .bubble.right::after { left:-11px; border-top:0; border-right:0; }
   .bubble.left::after { right:-11px; border-bottom:0; border-left:0; }
+  .bubble:focus { outline:none; }
   .bubble h2 { margin:0 0 2px; font-size:18px; }
   .bubble p { margin:0 0 10px; font-size:15px; line-height:1.4; }
   .bubble .who { font-size:13px; opacity:.7; margin-bottom:10px; }
@@ -90,7 +91,7 @@
   <p>Explore a variety of beautiful goldfish, bred in our own tanks.</p>
   <div class="row"><a href="collection.html">Shop now</a><span class="hint" id="hint">Click the water to feed them</span></div>
 </section>
-<div class="bubble" id="bubble" role="dialog" aria-label="About this fish"></div>
+<div class="bubble" id="bubble" role="dialog" aria-label="About this fish" tabindex="-1"></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -329,7 +330,7 @@ function openBubble(res) {
   openRes = res;
   bubble.innerHTML = `<button class="x" type="button" aria-label="Close">×</button><h2>${res.name}</h2><div class="who">${res.kind}, ${res.inches} in</div>
     <p>${res.say}</p><a href="collection.html">${res.review ? 'See fish like this one' : 'See fish for sale'}</a>`;
-  bubble.style.display = 'block'; bubble.querySelector('.x').addEventListener('click', closeBubble); bubble.querySelector('a').focus({ preventScroll: true });
+  bubble.style.display = 'block'; bubble.querySelector('.x').addEventListener('click', closeBubble); bubble.focus({ preventScroll: true });   // focus the card itself, not the button, so no ring appears after a mouse click; Tab still reaches the button
   placeBubble();
 }
 function closeBubble() { openRes = null; bubble.style.display = 'none'; }
