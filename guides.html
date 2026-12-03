@@ -45,7 +45,20 @@
   .play canvas { display:block; width:100%; aspect-ratio:16/10; cursor:crosshair; }
   .controls { padding:14px 18px 18px; border-top:3px solid var(--ink); display:grid; gap:10px; }
   .controls label { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:12px; font-weight:700; }
-  .controls input[type=range] { width:100%; accent-color:var(--orange); }
+  .controls input[type=range] { width:100%; }
+  /* chunky sliders, in the same ink-and-orange style as the buttons: a thick track that fills orange up to the knob */
+  input[type=range] { -webkit-appearance:none; appearance:none; height:34px; background:transparent; cursor:pointer; --fill:50%; }
+  input[type=range]::-webkit-slider-runnable-track { height:16px; border:3px solid var(--ink); border-radius:10px; box-shadow:3px 3px 0 var(--ink);
+    background:linear-gradient(90deg, var(--orange) var(--fill), var(--cream) var(--fill)); }
+  input[type=range]::-moz-range-track { height:10px; border:3px solid var(--ink); border-radius:10px; box-shadow:3px 3px 0 var(--ink); background:var(--cream); }
+  input[type=range]::-moz-range-progress { height:10px; border:3px solid var(--ink); border-radius:10px 0 0 10px; background:var(--orange); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:32px; height:32px; margin-top:-11px; border-radius:50%; background:#fff; border:4px solid var(--ink); box-shadow:2px 3px 0 var(--ink), inset 0 0 0 5px var(--orange); transition:transform .15s; }
+  input[type=range]::-moz-range-thumb { width:24px; height:24px; border-radius:50%; background:#fff; border:4px solid var(--ink); box-shadow:2px 3px 0 var(--ink), inset 0 0 0 5px var(--orange); transition:transform .15s; }
+  input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { transform:scale(1.15); }
+  input[type=range]:hover::-moz-range-thumb, input[type=range]:active::-moz-range-thumb { transform:scale(1.15); }
+  input[type=range]:focus-visible { outline:3px solid #1d3f9a; outline-offset:4px; border-radius:12px; }
+  @media (prefers-reduced-motion: reduce) { input[type=range]::-webkit-slider-thumb, input[type=range]::-moz-range-thumb { transition:none; } }
+
   .controls output { font-variant-numeric:tabular-nums; min-width:6ch; text-align:right; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .btn { font:700 16px 'Bricolage Grotesque',system-ui,sans-serif; padding:9px 16px; background:var(--orange); color:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); cursor:pointer; }
@@ -138,14 +151,14 @@
       <div class="text">
         <h2 id="h-size">Bigger than you think</h2>
         <p>A fancy goldfish grows to 15 cm or more and lives over ten years. The little bowl it came home in is a waiting room, not a home.</p>
-        <p>A good rule: about <strong>40 litres for the first fish</strong>, then <strong>40 litres more for each one after</strong>. More water means waste is diluted, the temperature stays steady, and you get more room for mistakes.</p>
+        <p>A good rule: about <strong>10 gallons for the first fish</strong>, then <strong>10 gallons more for each one after</strong>. More water means waste is diluted, the temperature stays steady, and you get more room for mistakes.</p>
         <ul><li>Long tanks beat tall ones. Fancies are slow swimmers and use the floor and the length.</li>
           <li>Filter for at least 4 to 5 times the tank volume per hour.</li></ul>
       </div>
       <div class="play">
-        <canvas id="t-size" class="skel" role="img" aria-label="A tank that grows as you choose more litres, holding as many goldfish as that size suits."></canvas>
+        <canvas id="t-size" class="skel" role="img" aria-label="A tank that grows as you choose more gallons, holding as many goldfish as that size suits."></canvas>
         <div class="controls">
-          <label for="litres">Tank size <input id="litres" type="range" min="20" max="240" step="10" value="80"><output id="litresOut" for="litres">80 L</output></label>
+          <label for="gallons">Tank size <input id="gallons" type="range" min="5" max="60" step="5" value="20"><output id="gallonsOut" for="gallons">20 gal</output></label>
           <p class="status" id="sizeStatus" aria-live="polite"></p>
         </div>
       </div>
@@ -205,7 +218,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { loadModels } from './fishkit.js?v=3';
-import { MiniTank } from './minitank.js?v=3';
+import { MiniTank } from './minitank.js?v=4';
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
   redcap: 'models/redcap_oranda.glb.wasm' });
 document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
@@ -248,21 +261,21 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
   document.getElementById('changeBtn').addEventListener('click', () => { days.value = Math.round(+days.value * 0.6); say(); });
 }
 
-/* tank size: more litres, a longer tank, more fish */
+/* tank size: more gallons, a longer tank, more fish */
 {
-  const litres = document.getElementById('litres'), out = document.getElementById('litresOut'), st = document.getElementById('sizeStatus');
-  const fit = (L) => Math.max(0, Math.floor(L / 40));
+  const gallons = document.getElementById('gallons'), out = document.getElementById('gallonsOut'), st = document.getElementById('sizeStatus');
+  const fit = (G) => Math.max(0, Math.floor(G / 10));   // about 10 gallons per fancy goldfish
   const tank = new MiniTank({ canvas: document.getElementById('t-size'), hx: 1.2, fish: [] });
   let count = -1;
   const apply = () => {
-    const L = +litres.value, n = fit(L);
-    out.textContent = `${L} L`;
-    tank.setWidth(0.7 + (L / 240) * 1.9);
+    const G = +gallons.value, n = fit(G);
+    out.textContent = `${G} gal`;
+    tank.setWidth(0.7 + (G / 60) * 1.9);
     if (n !== count) { count = n; tank.setFish(ALL.slice(0, Math.max(1, Math.min(n, ALL.length)))); }
     st.innerHTML = n === 0 ? `<b>Too small for even one fancy goldfish.</b> Fine as a hospital tank for a few days, never as a home.`
-      : `${L} litres suits <b>${n} fancy goldfish</b>.${n >= ALL.length ? ' Plenty of room to grow.' : ` Add 40 more litres for each extra fish.`}`;
+      : `${G} gallons suits <b>${n} fancy goldfish</b>.${n >= ALL.length ? ' Plenty of room to grow.' : ' Add 10 more gallons for each extra fish.'}`;
   };
-  litres.addEventListener('input', apply); apply();
+  gallons.addEventListener('input', apply); apply();
 }
 
 /* temperature: cold slows them right down, too warm makes them restless */
@@ -282,6 +295,13 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
   };
   temp.addEventListener('input', say); say();
 }
+</script>
+<script>
+  // paint each slider's orange fill up to its knob (also after a script moves it)
+  const paintRange = (r) => r.style.setProperty('--fill', `${((r.value - r.min) / (r.max - r.min)) * 100}%`);
+  document.addEventListener('input', (e) => { if (e.target.type === 'range') paintRange(e.target); });
+  const paintAll = () => document.querySelectorAll('input[type=range]').forEach(paintRange);
+  paintAll(); addEventListener('load', paintAll); setInterval(paintAll, 500);
 </script>
 </body>
 </html>
