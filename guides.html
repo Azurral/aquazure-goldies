@@ -200,10 +200,12 @@
 import * as THREE from 'three';
 import { loadModels } from './fishkit.js';
 import { MiniTank } from './minitank.js';
-await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' });
-const ALL = [
+await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
+  panda: 'models/panda_oranda.glb.wasm', calicoOranda: 'models/calico_oranda.glb.wasm', redcap: 'models/redcap_oranda.glb.wasm' });
+const ALL = [   // seven different fish
   { model: 'oranda', id: 201, inches: 4 }, { model: 'calico', id: 202, inches: 3.4 }, { model: 'ranchu', id: 203, inches: 3 },
-  { model: 'ryukin', id: 204, inches: 3.6 }, { model: 'ranchu', id: 205, inches: 2.6 }, { model: 'calico', id: 206, inches: 3.8 },
+  { model: 'ryukin', id: 204, inches: 3.6 }, { model: 'panda', id: 205, inches: 3.2 }, { model: 'calicoOranda', id: 206, inches: 3.8 },
+  { model: 'redcap', id: 207, inches: 3.1 },
 ];
 const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
 
@@ -260,7 +262,7 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
 /* temperature: cold slows them right down, too warm makes them restless */
 {
   const temp = document.getElementById('temp'), out = document.getElementById('tempOut'), st = document.getElementById('tempStatus');
-  const tank = new MiniTank({ canvas: document.getElementById('t-temp'), hx: 1.6, fish: [ALL[0], ALL[3], ALL[5]] });
+  const tank = new MiniTank({ canvas: document.getElementById('t-temp'), hx: 1.6, fish: [ALL[6], ALL[3], ALL[5]] });
   const paceAt = (c) => c < 20 ? THREE.MathUtils.mapLinear(Math.max(c, 10), 10, 20, 0.15, 0.9) : c <= 24 ? 1 : THREE.MathUtils.mapLinear(Math.min(c, 34), 24, 34, 1.05, 1.9);
   let pace = paceAt(+temp.value);
   tank.onTick = (dt) => { pace = smooth(pace, paceAt(+temp.value), dt, 1.2); tank.pace = pace; };

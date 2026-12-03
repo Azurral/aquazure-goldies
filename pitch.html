@@ -748,8 +748,9 @@ sandMat.onBeforeCompile = (sh) => {
 };
 const sand = new THREE.Mesh(sandGeo, sandMat); scene.add(sand);
 const SAND_Y = -4.1; let sandShow = 1;
-await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' });
-const BIG = [['oranda', 401, 4.6], ['calico', 402, 4], ['ranchu', 403, 3.6], ['ryukin', 404, 3.8], ['ranchu', 405, 2.8]].map(([m, id, inches]) => {
+await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
+  panda: 'models/panda_oranda.glb.wasm', calicoOranda: 'models/calico_oranda.glb.wasm', redcap: 'models/redcap_oranda.glb.wasm' });
+const BIG = [['oranda', 401, 4.6], ['calico', 402, 4], ['ranchu', 403, 3.6], ['ryukin', 404, 3.8], ['panda', 405, 3.6], ['calicoOranda', 406, 4.2], ['redcap', 407, 3.2]].map(([m, id, inches]) => {   // seven different fish, none twice
   const fish = new Fish(m, id), P = personality(id), scale = inches * 0.3; fish.group.scale.setScalar(scale); scene.add(fish.group);
   return { fish, P, scale, wave: P.a, vel: new THREE.Vector3(), goal: null, goalAt: 0, target: null, foodCheck: 0, glideUntil: 0, gulp: 0,
     pos: new THREE.Vector3((Math.random() * 2 - 1) * 6, (Math.random() * 2 - 1) * 2.5, -6 + Math.random() * 3) };

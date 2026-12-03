@@ -136,39 +136,24 @@ import { loadModels, Fish, personality } from './fishkit.js';
 await Promise.all(['700 60px "Bricolage Grotesque"', '400 60px "Bricolage Grotesque"'].map((f) => document.fonts.load(f).catch(() => {})));
 
 /* ---------------------------------------------------------------- data */
-// Every real listing will get its OWN Hunyuan model. For this mockup the 22 listings share the 4 models made so far.
-const GLB = { ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm' };
-const modelFor = (breed, color, i) => breed === 'Ryukin' ? 'ryukin' : breed === 'Ranchu' ? (color === 'Calico' || i % 3 === 2 ? 'calico' : 'ranchu') : 'oranda';
-const PATTERN = { 'Red White': 'redwhite', Red: 'red', Panda: 'panda', Calico: 'calico', Lemonhead: 'lemon', Black: 'black', Orange: 'orange', 'Tiger Kirin': 'orange' };
+// One listing per real fish, and every fish has its OWN 3D model, so no fish shows up twice.
+const GLB = { ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
+  panda: 'models/panda_oranda.glb.wasm', calicoOranda: 'models/calico_oranda.glb.wasm', redcap: 'models/redcap_oranda.glb.wasm' };
 const FLOORS = ['sand', 'gravel', 'bare', 'gridWhite', 'gridBlack'], BACKS = ['none', 'blue', 'gridWhite', 'none'];
-// breed, type, colour, inches, gender, age (months), price, sale price, tags, sold
+const PATTERN = {};
+// breed, type, colour, inches, gender, age (months), price, sale price, tags, sold, 3D model
 const RAW = [
-  ['Ranchu', 'Lionchu', 'Red White', 2.5, 'Female', 13, 1600, 1300, 'sale'],
-  ['Ranchu', 'Ranchu', 'Red White', 3.5, 'Female', 13, 1600, 0, 'new,featured'],
-  ['Ranchu', 'Ranchu', 'Panda', 3.2, 'Male', 8, 2200, 0, 'new'],
-  ['Ranchu', 'Dragonscale', 'Calico', 4.2, 'Unknown', 18, 3800, 0, 'featured'],
-  ['Ranchu', 'Ranchu', 'Red', 2.2, 'Male', 5, 1200, 999, 'sale'],
-  ['Ranchu', 'Lionchu', 'Lemonhead', 4.6, 'Female', 26, 4500, 0, ''],
-  ['Ranchu', 'Ranchu', 'Tiger Kirin', 3.8, 'Female', 20, 2600, 0, 'new'],
-  ['Ranchu', 'Ranchu', 'Orange', 1.2, 'Unknown', 3, 650, 0, '', true],
-  ['Oranda', 'Oranda', 'Calico', 4.5, 'Male', 8, 3500, 2800, 'sale,featured'],
-  ['Oranda', 'Rosetail', 'Red White', 5.2, 'Female', 30, 4200, 0, 'featured'],
-  ['Oranda', 'Veiltail', 'Red', 3.6, 'Male', 12, 1900, 0, 'new'],
-  ['Oranda', 'Shogun', 'Orange', 4.8, 'Female', 22, 3200, 0, ''],
-  ['Oranda', 'Oranda', 'Black', 3.1, 'Male', 9, 1500, 0, '', true],
-  ['Oranda', 'Oranda', 'Panda', 6.3, 'Female', 40, 4800, 0, 'featured'],
-  ['Ryukin', 'Ryukin', 'Red', 4.1, 'Female', 24, 1800, 0, 'new'],
-  ['Ryukin', 'Ryukin', 'Calico', 3.3, 'Male', 10, 1400, 1100, 'sale'],
-  ['Ryukin', 'Ryukin', 'Red White', 2.8, 'Female', 7, 1200, 0, ''],
-  ['Ryukin', 'Ryukin', 'Lemonhead', 5.5, 'Male', 34, 2900, 0, 'featured'],
-  ['Telescope', 'Black Moor', 'Black', 3.4, 'Male', 11, 1300, 0, 'new'],
-  ['Telescope', 'Telescope', 'Panda', 2.9, 'Female', 9, 1500, 0, ''],
-  ['Telescope', 'Black Moor', 'Black', 4.4, 'Female', 28, 2100, 1700, 'sale'],
-  ['Telescope', 'Telescope', 'Calico', 3.7, 'Unknown', 15, 1900, 0, 'featured'],
+  ['Ranchu', 'Ranchu', 'Red White', 3.5, 'Female', 13, 1600, 1300, 'sale', false, 'ranchu'],
+  ['Oranda', 'Oranda', 'Red White', 4.6, 'Female', 22, 3200, 2800, 'sale', false, 'oranda'],
+  ['Ranchu', 'Ranchu', 'Calico', 3.2, 'Male', 10, 2200, 0, 'new', false, 'calico'],
+  ['Oranda', 'Oranda', 'Panda', 3.8, 'Male', 12, 2600, 0, 'new', false, 'panda'],
+  ['Ryukin', 'Ryukin', 'Red', 4.1, 'Female', 24, 1800, 0, 'featured', false, 'ryukin'],
+  ['Oranda', 'Oranda', 'Calico', 4.5, 'Male', 18, 3500, 0, 'featured', false, 'calicoOranda'],
+  ['Oranda', 'Oranda', 'Red Cap', 3.4, 'Female', 9, 1900, 0, '', false, 'redcap'],
 ];
-const FISH = RAW.map(([breed, type, color, inches, gender, age, price, sale, tags, sold], i) => ({
+const FISH = RAW.map(([breed, type, color, inches, gender, age, price, sale, tags, sold, model], i) => ({
   id: i + 1, breed, type, color, inches, gender, age, price, sale: sale || 0, tags: tags ? tags.split(',') : [], sold: !!sold,
-  model: modelFor(breed, color, i), pattern: PATTERN[color], seed: 7 + i * 13, img: (i % 4) + 1,
+  model, pattern: PATTERN[color], seed: 7 + i * 13, img: (i % 4) + 1,
   floor: FLOORS[i % FLOORS.length], back: BACKS[i % BACKS.length],
 }));
 
