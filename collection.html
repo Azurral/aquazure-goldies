@@ -146,7 +146,7 @@ import { loadModels, Fish, personality } from './fishkit.js?v=3';
 await Promise.all(['700 60px "Bricolage Grotesque"', '400 60px "Bricolage Grotesque"'].map((f) => document.fonts.load(f).catch(() => {})));
 
 /* ---------------------------------------------------------------- data */
-// One listing per real fish, and every fish has its OWN 3D model, so no fish shows up twice.
+// The five 3D models. Home, About, Guides and the pitch never show one twice; the catalog reuses them across listings.
 const GLB = { ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
   redcap: 'models/redcap_oranda.glb.wasm' };
 const FLOORS = ['sand', 'gravel', 'bare', 'gridWhite', 'gridBlack'], BACKS = ['none', 'blue', 'gridWhite', 'none'];
@@ -158,11 +158,42 @@ const RAW = [
   ['Ranchu', 'Ranchu', 'Calico', 3.2, 'Male', 10, 2200, 0, 'new', false, 'calico'],
   ['Ryukin', 'Ryukin', 'Red', 4.1, 'Female', 24, 1800, 0, 'featured', false, 'ryukin'],
   ['Oranda', 'Oranda', 'Red Cap', 3.4, 'Female', 9, 1900, 0, 'new', false, 'redcap'],
+  // the catalog has a tank for every fish, so the same 3D model can stand in for several real listings here
+  ['Oranda', 'Oranda', 'Red Cap', 5.0, 'Male', 28, 2950, 0, '', false, 'redcap'],
+  ['Ryukin', 'Ryukin', 'Red', 4.6, 'Male', 17, 2350, 1950, 'sale,new', false, 'ryukin'],
+  ['Ranchu', 'Lionchu', 'Red White', 5.1, 'Female', 32, 2500, 0, 'featured', false, 'ranchu'],
+  ['Ranchu', 'Lionchu', 'Calico', 3.1, 'Male', 19, 2450, 0, '', false, 'calico'],
+  ['Ranchu', 'Ranchu', 'Calico', 3.4, 'Female', 21, 2600, 0, '', true, 'calico'],
+  ['Ranchu', 'Lionchu', 'Red White', 4.0, 'Male', 17, 2150, 0, 'new', false, 'ranchu'],
+  ['Oranda', 'Oranda', 'Red White', 3.5, 'Unknown', 25, 3150, 0, 'new', false, 'oranda'],
+  ['Oranda', 'Oranda', 'Red White', 4.5, 'Female', 29, 3700, 0, 'featured', false, 'oranda'],
+  ['Ranchu', 'Lionchu', 'Calico', 5.0, 'Male', 31, 3300, 0, 'featured', false, 'calico'],
+  ['Oranda', 'Oranda', 'Red Cap', 3.1, 'Unknown', 12, 2200, 0, '', false, 'redcap'],
+  ['Oranda', 'Oranda', 'Red Cap', 2.9, 'Female', 15, 2150, 0, 'new', false, 'redcap'],
+  ['Oranda', 'Rosetail', 'Red White', 2.7, 'Unknown', 9, 2750, 0, '', true, 'oranda'],
+  ['Oranda', 'Oranda', 'Red White', 3.1, 'Unknown', 18, 2950, 0, '', false, 'oranda'],
+  ['Ranchu', 'Ranchu', 'Calico', 3.4, 'Female', 13, 2600, 0, '', false, 'calico'],
+  ['Oranda', 'Oranda', 'Red Cap', 5.1, 'Female', 21, 3000, 0, '', false, 'redcap'],
+  ['Oranda', 'Oranda', 'Red White', 3.5, 'Unknown', 20, 3150, 0, '', false, 'oranda'],
+  ['Ryukin', 'Ryukin', 'Red', 5.5, 'Female', 34, 2650, 2300, 'sale', false, 'ryukin'],
+  ['Ranchu', 'Lionchu', 'Calico', 4.8, 'Female', 23, 3200, 0, 'featured', false, 'calico'],
+  ['Ranchu', 'Ranchu', 'Calico', 3.7, 'Male', 19, 2750, 0, '', true, 'calico'],
+  ['Oranda', 'Oranda', 'Red Cap', 3.9, 'Male', 14, 2550, 2200, 'sale', false, 'redcap'],
+  ['Ryukin', 'Ryukin', 'Red', 2.7, 'Unknown', 19, 1700, 0, '', true, 'ryukin'],
+  ['Ranchu', 'Lionchu', 'Red White', 4.2, 'Male', 22, 2200, 0, '', true, 'ranchu'],
+  ['Ryukin', 'Ryukin', 'Red', 3.0, 'Female', 12, 1800, 1550, 'sale', false, 'ryukin'],
+  ['Oranda', 'Oranda', 'Red White', 4.7, 'Unknown', 30, 3800, 0, '', true, 'oranda'],
+  ['Ranchu', 'Ranchu', 'Red White', 2.6, 'Unknown', 14, 1700, 0, 'new', false, 'ranchu'],
+  ['Oranda', 'Oranda', 'Red Cap', 3.1, 'Unknown', 22, 2200, 0, 'new', false, 'redcap'],
+  ['Ranchu', 'Lionchu', 'Red White', 5.5, 'Male', 35, 2650, 0, '', false, 'ranchu'],
+  ['Ranchu', 'Lionchu', 'Red White', 3.6, 'Female', 22, 2000, 1650, 'sale', false, 'ranchu'],
+  ['Ryukin', 'Ryukin', 'Red', 2.6, 'Female', 10, 1700, 1300, 'sale', false, 'ryukin'],
+  ['Ryukin', 'Ryukin', 'Red', 4.2, 'Female', 15, 2200, 0, '', true, 'ryukin'],
 ];
 const FISH = RAW.map(([breed, type, color, inches, gender, age, price, sale, tags, sold, model], i) => ({
   id: i + 1, breed, type, color, inches, gender, age, price, sale: sale || 0, tags: tags ? tags.split(',') : [], sold: !!sold,
   model, pattern: PATTERN[color], seed: 7 + i * 13, img: (i % 4) + 1,
-  floor: FLOORS[i % FLOORS.length], back: BACKS[i % BACKS.length],
+  floor: FLOORS[(Math.imul(i + 3, 2654435761) >>> 7) % FLOORS.length], back: BACKS[(Math.imul(i + 5, 40503) >>> 5) % BACKS.length],   // a scrambled mix, so tanks side by side rarely match
 }));
 
 const peso = (n, dec = true) => '₱' + n.toLocaleString('en-PH', { minimumFractionDigits: dec ? 2 : 0, maximumFractionDigits: dec ? 2 : 0 });
@@ -777,7 +808,8 @@ function update() {
       const chunk = g.slice(i, i + MAX_PER_TANK), prices = chunk.map(nowPrice);
       const range = Math.min(...prices) === Math.max(...prices) ? peso(prices[0], false) : `${peso(Math.min(...prices), false)} to ${peso(Math.max(...prices), false)}`;
       const title = name.toUpperCase();
-      const tank = new Tank(results, { kind: 'long', fishes: chunk, stickers: sticker, floor: 'sand', back: 'none',
+      const LONG_LOOK = { sale: ['gravel', 'none'], new: ['bare', 'blue'], featured: ['sand', 'gridWhite'] }[key] || ['sand', 'none'];
+      const tank = new Tank(results, { kind: 'long', fishes: chunk, stickers: sticker, floor: LONG_LOOK[0], back: LONG_LOOK[1],
         labelTex: longLabel(title, `${chunk.length} fish. Click one to see it.`, range),
         aria: `${name} tank: ${chunk.map((f) => `${titleOf(f)} ${peso(nowPrice(f))}`).join('; ')}` });
       // keyboard and screen-reader way in: one button per fish opens the same card
