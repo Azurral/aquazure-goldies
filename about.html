@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>About · Aquazure Goldies</title>
+<link rel="icon" href="img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<link rel="stylesheet" href="tankskel.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -61,6 +63,7 @@
   @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
   @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
   .stage canvas.skel { border-radius:0; }
+  canvas.skel { animation:none; background:none; }   /* the tank placeholder covers it instead */
 </style>
 <script type="importmap">
 { "imports": {
@@ -121,11 +124,14 @@
   <p class="note">Sample text for the mockup. The real story and numbers come from the breeder.</p>
 </main>
 
+<script src="tankskel.js?v=1"></script>
+<script>TankSkel.cover('canvas.skel', 'square');</script>
 <script type="module">
 import { loadModels } from './fishkit.js?v=3';
 import { MiniTank } from './minitank.js?v=6';
-await loadModels({ calico: 'models/calico_ranchu.glb.wasm' });
+await loadModels({ calico: 'models/calico_ranchu.glb.wasm' }, ({ frac }) => TankSkel.progress(frac));
 document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
+TankSkel.done();
 // the same fish (same id, so the same personality) at four true sizes
 [['s1', 0.4], ['s2', 1.6], ['s3', 3.2], ['s4', 4.8]].forEach(([id, inches]) =>
   new MiniTank({ canvas: document.getElementById(id), hx: 1, fish: [{ model: 'calico', id: 301, inches }] }));

@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Care Guides · Aquazure Goldies</title>
+<link rel="icon" href="img/favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png"><link rel="apple-touch-icon" href="img/favicon-180.png">
+<link rel="stylesheet" href="tankskel.css?v=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700&display=swap" rel="stylesheet">
 <style>
@@ -88,6 +90,7 @@
   @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
   @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
   .play canvas.skel { border-radius:0; }
+  canvas.skel { animation:none; background:none; }   /* the tank placeholder covers it instead */
 </style>
 <script type="importmap">
 { "imports": {
@@ -226,13 +229,16 @@
   </section>
 </main>
 
+<script src="tankskel.js?v=1"></script>
+<script>TankSkel.cover('canvas.skel', '');</script>
 <script type="module">
 import * as THREE from 'three';
 import { loadModels } from './fishkit.js?v=3';
 import { MiniTank } from './minitank.js?v=6';
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
-  redcap: 'models/redcap_oranda.glb.wasm' });
+  redcap: 'models/redcap_oranda.glb.wasm' }, ({ frac }) => TankSkel.progress(frac));
 document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
+TankSkel.done();
 const ALL = [   // five different fish
   { model: 'oranda', id: 201, inches: 4 }, { model: 'calico', id: 202, inches: 3.4 }, { model: 'ranchu', id: 203, inches: 3 },
   { model: 'ryukin', id: 204, inches: 3.6 }, { model: 'redcap', id: 207, inches: 3.1 },
