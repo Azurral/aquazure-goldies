@@ -55,7 +55,7 @@ const causticMat = () => new THREE.ShaderMaterial({
 export class MiniTank {
   // opts: { canvas, hx (half width), fish: [{ model, id, inches }], onEat(), onTick(dt) }
   constructor(opts) {
-    Object.assign(this, { canvas: opts.canvas, hx: opts.hx || 1.6, onEat: opts.onEat, onTick: opts.onTick, pace: 1, cloud: 0, food: [], sim: [], visible: true });
+    Object.assign(this, { canvas: opts.canvas, hx: opts.hx || 1.6, onEat: opts.onEat, onTick: opts.onTick, pace: 1, cloud: 0, food: [], sim: [], visible: true, mood: {} });
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true });
     this.renderer.setPixelRatio(PR); this.renderer.toneMapping = THREE.NoToneMapping;   // same flat, true colours as the catalog
     const scene = (this.scene = new THREE.Scene());
@@ -126,6 +126,11 @@ export class MiniTank {
         pos: new THREE.Vector3((Math.random() * 2 - 1) * (this.hx - 0.4), (Math.random() - 0.3) * 0.6, (Math.random() - 0.5) * 0.6), vel: new THREE.Vector3() };
     });
   }
+  // mood: { depth: 0 (on the sand) .. 1 (at the surface) or null, front: 0..1 pull toward the front glass, noseUp: radians, gulpEvery: seconds, restMore: 0..1 }
+  setMood(m) {
+    const key = JSON.stringify(m); if (key === this.moodKey) return; this.moodKey = key; this.mood = m;
+    for (const s of this.sim) s.goalAt = 0;   // everyone picks a new spot that suits the new water right away
+  }
   setCloud(v) {   // 0 clear .. 1 green and murky
     this.cloud = v;
     this.waterMat.color.set('#bfe3ea').lerp(new THREE.Color('#7f9a3c'), v); this.waterMat.opacity = 0.06 + v * 0.74;
@@ -165,7 +170,7 @@ export class MiniTank {
         if (Math.random() < 0.35 + P.curious * 0.55) { let best = null, bd = 1e9; for (const f of this.food) if (!f.dead) { const d = f.pos.distanceTo(s.pos); if (d < bd) { bd = d; best = f; } } s.target = best; }
       }
       const resting = !s.target && !gliding && t < s.restUntil;
-      if (!s.target && !gliding && t > s.restAt) { s.restUntil = t + P.restFor / Math.max(0.4, this.pace); s.restAt = t + P.restEvery * (0.6 + Math.random() * 0.8); }
+      if (!s.target && !gliding && t > s.restAt) { s.restUntil = t + P.restFor * (1 + 3 * (this.mood.restMore || 0)) / Math.max(0.4, this.pace); s.restAt = t + P.restEvery * (0.6 + Math.random() * 0.8) * (1 - 0.6 * (this.mood.restMore || 0)); }
       let goal, speed, face = null;
       if (s.target) {   // straight at the pellet along the fish-to-food line, so it never circles it
         face = fwd.subVectors(s.target.pos, s.pos); const dist = face.length(); face.divideScalar(dist || 1);
@@ -174,11 +179,14 @@ export class MiniTank {
       }
       if (gliding || (!s.target && t < (s.glideUntil || 0))) { goal = null; }
       else if (s.target) { /* chasing, set above */ }
-      else if (resting) { goal = tmp.copy(s.pos); speed = 0.05; }
+      else if (resting) { goal = tmp.copy(s.pos); speed = 0.05;   // resting fish still drift to where the water mood puts them (the sand when cold, the surface when hot)
+        if (this.mood.depth != null) { goal.y = THREE.MathUtils.lerp(lowY, topY, this.mood.depth); speed = 0.12; } }
       else {
         if (!s.goal || t > s.goalAt || s.pos.distanceTo(s.goal) < 0.1) {
           const r = Math.random(); s.dash = r < 0.1 ? 2 : r < 0.35 ? 0.5 : 1;
-          s.goal = new THREE.Vector3((Math.random() * 2 - 1) * rx, THREE.MathUtils.lerp(lowY, topY, THREE.MathUtils.clamp(P.depth + (Math.random() - 0.5) * 0.8, 0, 1)), (Math.random() * 2 - 1) * rz);
+          const M = this.mood, depth = M.depth != null ? M.depth + (Math.random() - 0.5) * 0.12 : P.depth + (Math.random() - 0.5) * 0.8;
+          const z = M.front ? THREE.MathUtils.lerp((Math.random() * 2 - 1) * rz, rz * (0.6 + Math.random() * 0.4), M.front) : (Math.random() * 2 - 1) * rz;
+          s.goal = new THREE.Vector3((Math.random() * 2 - 1) * rx, THREE.MathUtils.lerp(lowY, topY, THREE.MathUtils.clamp(depth, 0, 1)), z);
           s.goalAt = t + 2.5 + (Math.random() * 6) / pace;
         }
         goal = s.goal; speed = 0.28 * pace * s.dash;
@@ -196,7 +204,9 @@ export class MiniTank {
       // face the food while chasing, else the way it swims; hold heading while gliding; turning speed is capped
       const head = face ? Math.atan2(-face.z, face.x) : hv > 0.03 && !resting && !coasting ? Math.atan2(-s.vel.z, s.vel.x) : null;
       if (head !== null) { let df = head - g.rotation.y; df = Math.atan2(Math.sin(df), Math.cos(df)); g.rotation.y += THREE.MathUtils.clamp(df * dt * 3, -3 * dt, 3 * dt); }
-      g.rotation.z += (THREE.MathUtils.clamp(Math.atan2(face ? face.y : s.vel.y, Math.max(face ? Math.hypot(face.x, face.z) : hv, 0.06)) * 0.6, -0.5, 0.5) + P.tilt - g.rotation.z) * Math.min(1, dt * (coasting ? 1 : 2.5));
+      const atTop = s.pos.y > topY - 0.06, noseUp = !s.target && atTop ? this.mood.noseUp || 0 : 0;   // too hot: noses up at the surface
+      g.rotation.z += (THREE.MathUtils.clamp(Math.atan2(face ? face.y : s.vel.y, Math.max(face ? Math.hypot(face.x, face.z) : hv, 0.06)) * 0.6, -0.5, 0.5) + P.tilt + noseUp - g.rotation.z) * Math.min(1, dt * (coasting ? 1 : 2.5));
+      if (this.mood.gulpEvery && atTop && !s.gulp && Math.random() < dt / this.mood.gulpEvery) s.gulp = 1;   // gulping air at the surface
       const effort = coasting ? 0.15 : resting ? 0.2 : THREE.MathUtils.clamp(0.45 + s.vel.length() * 2.2, 0.45, 1.6);
       s.wave += dt * P.beat * 6.283 * (0.35 + effort * 0.55) * Math.min(1.3, this.pace) * MOTION;
       s.fish.update(s.wave, 0.045 * P.wiggle * effort);

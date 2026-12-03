@@ -59,6 +59,16 @@
   input[type=range]:focus-visible { outline:3px solid #1d3f9a; outline-offset:4px; border-radius:12px; }
   @media (prefers-reduced-motion: reduce) { input[type=range]::-webkit-slider-thumb, input[type=range]::-moz-range-thumb { transition:none; } }
 
+  /* temperature slider: the track is split into coloured zones, labelled underneath (10-34 °C: 20 °C = 41.7%, 24 = 58.3%, 28 = 75%) */
+  .controls label.temp-row { grid-template-columns:1fr auto; }   /* name and reading on top, the zoned slider full width below */
+  .temp-row .zoned { grid-column:1 / -1; grid-row:2; }
+  .zoned { position:relative; display:block; padding-bottom:22px; }
+  .zones { position:absolute; left:16px; right:16px; bottom:0; height:18px; font-size:13px; font-weight:700; }
+  .zones span { position:absolute; left:var(--at); transform:translateX(-50%); white-space:nowrap; }
+  .zones span:nth-child(1) { color:#2f78b5; } .zones span:nth-child(2) { color:#2c8a57; } .zones span:nth-child(3) { color:#c4500f; } .zones span:nth-child(4) { color:#c62834; }
+  #tempC::-webkit-slider-runnable-track { background:linear-gradient(90deg, #7cc0ee 0 calc(13px + (100% - 32px) * .417), #63c98f 0 calc(13px + (100% - 32px) * .583), #f9a15c 0 calc(13px + (100% - 32px) * .75), #ec5a5a 0); }
+  #tempC::-moz-range-track { background:linear-gradient(90deg, #7cc0ee 0 41.7%, #63c98f 0 58.3%, #f9a15c 0 75%, #ec5a5a 0); }
+  #tempC::-moz-range-progress { background:transparent; border-color:transparent; }
   .controls output { font-variant-numeric:tabular-nums; min-width:6ch; text-align:right; }
   .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
   .btn { font:700 16px 'Bricolage Grotesque',system-ui,sans-serif; padding:9px 16px; background:var(--orange); color:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); cursor:pointer; }
@@ -175,9 +185,9 @@
         <p>What hurts most is fast swings. Keep the tank away from windows and air-con, and use a heater with a thermostat on cool nights.</p>
       </div>
       <div class="play">
-        <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish slow down in cold water and speed up in warm water."></canvas>
+        <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish rest on the sand in cold water, swim normally between 20 and 24 °C, beg at the front glass in warm water, and gulp air at the surface when it is too hot."></canvas>
         <div class="controls">
-          <label for="tempC">Water temperature <input id="tempC" type="range" min="10" max="34" value="22"><output id="tempOut" for="tempC">22 °C</output></label>
+          <label for="tempC" class="temp-row">Water temperature <span class="zoned"><input id="tempC" type="range" min="10" max="34" value="22"><span class="zones" aria-hidden="true"><span style="--at:20.8%">Cold</span><span style="--at:50%">Best</span><span style="--at:66.7%">Grow-out</span><span style="--at:87.5%">Danger</span></span></span><output id="tempOut" for="tempC">22 °C</output></label>
           <p class="status" id="tempStatus" aria-live="polite"></p>
         </div>
       </div>
@@ -219,7 +229,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { loadModels } from './fishkit.js?v=3';
-import { MiniTank } from './minitank.js?v=4';
+import { MiniTank } from './minitank.js?v=6';
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
   redcap: 'models/redcap_oranda.glb.wasm' });
 document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
@@ -286,8 +296,11 @@ const smooth = (cur, to, dt, k = 1.5) => cur + (to - cur) * Math.min(1, dt * k);
   const paceAt = (c) => c < 20 ? THREE.MathUtils.mapLinear(Math.max(c, 10), 10, 20, 0.15, 0.9) : c <= 24 ? 1 : THREE.MathUtils.mapLinear(Math.min(c, 34), 24, 34, 1.05, 1.9);
   let pace = paceAt(+temp.value);
   tank.onTick = (dt) => { pace = smooth(pace, paceAt(+temp.value), dt, 1.2); tank.pace = pace; };
+  // how the fish act it out: cold = resting on the sand, grow-out = begging at the front glass, too hot = noses up, gulping at the surface
+  const moodAt = (c) => c < 16 ? { depth: 0, restMore: 1 } : c < 20 ? { depth: 0.2, restMore: 0.5 } : c <= 24 ? {}
+    : c <= 28 ? { front: 0.9, depth: 0.65 } : { depth: 1, noseUp: 0.45, gulpEvery: 1.2 };
   const say = () => {
-    const c = +temp.value; out.textContent = `${c} °C`;
+    const c = +temp.value; out.textContent = `${c} °C`; tank.setMood(moodAt(c));
     st.innerHTML = c < 16 ? `<b>Too cold.</b> They barely move and stop eating. Fine for a short winter rest outdoors, not for a home tank.`
       : c < 20 ? `A bit cool. They're slower and eat less. Bring it up to 20 °C.`
       : c <= 24 ? `Just right. Active, hungry and colourful.`
