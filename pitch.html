@@ -208,12 +208,21 @@
   .swimmer { position:absolute; top:-6px; left:var(--done); width:44px; transform:translateX(-50%) scaleX(-1); transition:left 1.6s cubic-bezier(.3,.8,.3,1); }
 
   /* 10 costs */
-  .money { display:grid; grid-template-columns:1fr 1fr 1fr; gap:22px; max-width:1360px; align-items:start; }
+  .money { display:grid; grid-template-columns:minmax(300px, .85fr) 1.6fr; gap:22px; max-width:min(1360px, calc(100vw - 280px)); align-items:start; }
+  .money .costs { display:grid; gap:16px; }
+  .money .costs .win-body { padding-top:8px; padding-bottom:8px; }
+  .pay .win-body { padding-top:10px; }
+  .pay-sum { font-size:18px; margin:8px 0 12px; }
+  .pay-sum small { display:block; font-size:14px; opacity:.75; margin-top:2px; }
+  .benefits { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, 1fr); gap:10px; }
+  .benefits li { background:#fff1e4; border:2px solid var(--ink); border-radius:10px; padding:8px 10px; font-size:14px; line-height:1.35; }
+  .benefits li b { display:block; color:#b8460f; }
+  #s9 h2 { max-width:none; font-size:clamp(40px, 4.4vw, 66px); }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   td { padding:5px 4px; border-bottom:1px dashed rgba(29,20,16,.25); vertical-align:top; }
   td:last-child { text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
   tr.total td { font-weight:800; border-bottom:0; border-top:2px solid var(--ink); }
-  .chart { width:100%; height:200px; display:block; overflow:visible; }
+  .chart { width:100%; height:auto; display:block; border-radius:10px; }
   /* payback chart: the money line rises from underwater and jumps out of the surface when the start-up is paid back */
   .chart .ln { stroke-dasharray:var(--len); stroke-dashoffset:var(--len); }
   .slide.active .chart .ln { transition:stroke-dashoffset 2s .6s cubic-bezier(.4,0,.3,1); stroke-dashoffset:0; }
@@ -231,7 +240,6 @@
   .chart .wave { animation:pbWave 3s linear infinite; }
   @keyframes pbWave { to { transform:translateX(-20px); } }
   @media (prefers-reduced-motion: reduce) { .chart .ln { stroke-dashoffset:0; } .chart .pop, .chart .jump { opacity:1; animation:none !important; } .chart .drop, .chart .bub { display:none; } .chart .wave { animation:none; } }
-  .benefits { margin:0; padding-left:18px; font-size:15px; line-height:1.5; }
 
   /* 11 feasibility */
   .feas { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:20px; max-width:1300px; margin-bottom:24px; }
@@ -459,12 +467,14 @@ Blender quit</pre></div><canvas id="jtank" aria-label="The finished ranchu swimm
   <p class="kicker">Cost and benefit analysis</p>
   <h2 id="h9x" style="margin-bottom:20px">Small costs. Clear payback.</h2>
   <div class="money">
-    <div class="win"><div class="win-bar">Start-up costs <span class="r">one time</span></div><div class="win-body"><table id="tStart"></table></div></div>
-    <div class="win"><div class="win-bar">Running costs <span class="r">per month</span></div><div class="win-body"><table id="tMonth"></table></div></div>
-    <div class="win"><div class="win-bar">Payback</div><div class="win-body">
-      <svg class="chart" id="chart" viewBox="0 0 320 200" role="img" aria-label="Running total over the first 12 months: starts underwater at minus the start-up cost and rises above the surface when it is paid back"></svg>
-      <p id="payback" style="font-size:15px;margin:6px 0 10px"></p>
-      <ul class="benefits"><li><b>Buyers:</b> no surprises, a fish they've already seen swim.</li><li><b>Us:</b> fewer disputes and refunds; sell beyond Baguio.</li><li><b>Local hobby:</b> Filipino-bred quality, easy to find.</li></ul>
+    <div class="costs">
+      <div class="win"><div class="win-bar">Start-up costs <span class="r">one time</span></div><div class="win-body"><table id="tStart"></table></div></div>
+      <div class="win"><div class="win-bar">Running costs <span class="r">per month</span></div><div class="win-body"><table id="tMonth"></table></div></div>
+    </div>
+    <div class="win pay"><div class="win-bar">Payback <span class="r">first 12 months</span></div><div class="win-body">
+      <svg class="chart" id="chart" viewBox="0 0 640 290" role="img" aria-label="Running total over the first 12 months: it starts underwater at minus the start-up cost and rises above the surface once it is paid back"></svg>
+      <p class="pay-sum" id="payback"></p>
+      <ul class="benefits"><li><b>Buyers</b>No surprises: a fish they've already seen swim.</li><li><b>Us</b>Fewer disputes and refunds, and we sell beyond Baguio.</li><li><b>Local hobby</b>Filipino-bred quality that's easy to find.</li></ul>
     </div></div>
   </div>
 </section>
@@ -1003,36 +1013,34 @@ cFish.addEventListener('input', calc); cPrice.addEventListener('input', calc); c
   else {
     const net = MONEY.fishPerMonth * MONEY.avgPrice * (1 - MONEY.paymentFee) - monthlyCost(), pts = []; let run = -startTotal, payM = null;
     for (let m = 0; m <= 12; m++) { pts.push(run); if (payM === null && run >= 0) payM = m; run += net; }
-    const lo = Math.min(...pts, 0), hi = Math.max(...pts, 1), X = (m) => 26 + (m / 12) * 268, Y = (v) => 172 - ((v - lo) / (hi - lo)) * 132;
+    const W = 640, H = 290, lo = Math.min(...pts, 0), hi = Math.max(...pts, 1), X = (m) => 40 + (m / 12) * 560, Y = (v) => 205 - ((v - lo) / (hi - lo)) * 160;
     const y0 = Y(0), P = pts.map((v, m) => [X(m), Y(v)]), len = P.reduce((a, p, i) => i ? a + Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]) : 0, 0);
-    const line = P.map((p) => p.join(',')).join(' '), k = (v) => `${v < 0 ? '−' : '+'}₱${Math.abs(v) >= 10000 ? Math.round(Math.abs(v) / 1000) + 'k' : Math.abs(Math.round(v)).toLocaleString('en-PH')}`;
-    const at = (m) => (0.6 + 2 * (m / 12)).toFixed(2) + 's';   // when the drawing line reaches month m
-    let wave = `M-20 ${y0}`; for (let x = -20; x <= 340; x += 10) wave += ` Q${x + 5} ${y0 + (x / 10 % 2 ? 3 : -3)} ${x + 10} ${y0}`;
+    const line = P.map((p) => p.join(',')).join(' '), at = (m) => (0.6 + 2 * (m / 12)).toFixed(2) + 's';   // when the drawing line reaches month m
+    let wave = `M-20 ${y0}`; for (let x = -20; x <= W + 20; x += 20) wave += ` Q${x + 10} ${y0 + (x / 20 % 2 ? 4 : -4)} ${x + 20} ${y0}`;
     let svgs = `<defs><linearGradient id="pbSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa3ad"/><stop offset="1" stop-color="#0c3b44"/></linearGradient>
-      <clipPath id="pbUnder"><rect x="-20" y="${y0}" width="360" height="200"/></clipPath><clipPath id="pbOver"><rect x="-20" y="-40" width="360" height="${y0 + 40}"/></clipPath></defs>
-      <rect x="0" y="${y0}" width="320" height="${200 - y0}" rx="0" fill="url(#pbSea)"/>
-      <g class="wave"><path d="${wave} L340 ${y0 + 8} L-20 ${y0 + 8} Z" fill="#3fa3ad"/><path d="${wave}" fill="none" stroke="#bfeef0" stroke-width="2"/></g>
-      <text x="314" y="${y0 - 6}" font-size="10" fill="#1d1410" opacity=".75" text-anchor="end">above water = paid back</text>
-      <text x="314" y="${y0 + 20}" font-size="10" fill="#bfeef0" text-anchor="end">below = still paying back</text>
-      <polyline class="ln" style="--len:${len}" clip-path="url(#pbUnder)" fill="none" stroke="#ffd2b3" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>
-      <polyline class="ln" style="--len:${len}" clip-path="url(#pbOver)" fill="none" stroke="#F46A25" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`;
+      <clipPath id="pbBox"><rect width="${W}" height="${H}" rx="10"/></clipPath>
+      <clipPath id="pbUnder"><rect x="0" y="${y0}" width="${W}" height="${H}"/></clipPath><clipPath id="pbOver"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath></defs>
+      <g clip-path="url(#pbBox)"><rect width="${W}" height="${H}" fill="#fff7ef"/>
+      <rect y="${y0}" width="${W}" height="${H - y0}" fill="url(#pbSea)"/>
+      <g class="wave"><path d="${wave} L${W + 20} ${y0 + 10} L-20 ${y0 + 10} Z" fill="#3fa3ad"/><path d="${wave}" fill="none" stroke="#bfeef0" stroke-width="2.5"/></g></g>`;
+    [0, 3, 6, 9, 12].forEach((m) => { svgs += `<text x="${X(m)}" y="${H - 12}" font-size="13" fill="#bfeef0" text-anchor="middle">${m === 0 ? 'Start' : 'Month ' + m}</text>`; });
+    svgs += `<polyline class="ln" style="--len:${len}" clip-path="url(#pbUnder)" fill="none" stroke="#ffd2b3" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>
+      <polyline class="ln" style="--len:${len}" clip-path="url(#pbOver)" fill="none" stroke="#F46A25" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" points="${line}"/>`;
     P.forEach(([x, y], m) => {
-      if (pts[m] < 0) svgs += `<circle class="pop" style="--d:${at(m)}" cx="${x}" cy="${y}" r="4" fill="#0c3b44" stroke="#ffd2b3" stroke-width="2"/>`
-        + `<circle class="bub" style="--d:${(m * 0.37).toFixed(2)}s" cx="${x + 4}" cy="${y - 6}" r="2" fill="none" stroke="#bfeef0" stroke-width="1"/>`;
-      else svgs += `<circle class="pop" style="--d:${at(m)}" cx="${x}" cy="${y}" r="4" fill="#F46A25" stroke="#1d1410" stroke-width="1.5"/>`;
+      if (pts[m] < 0) svgs += `<circle class="pop" style="--d:${at(m)}" cx="${x}" cy="${y}" r="5" fill="#0c3b44" stroke="#ffd2b3" stroke-width="2.5"/>`
+        + `<circle class="bub" style="--d:${(m * 0.45).toFixed(2)}s" cx="${x + 6}" cy="${y - 8}" r="2.5" fill="none" stroke="#bfeef0" stroke-width="1.2"/>`;
+      else svgs += `<circle class="pop" style="--d:${at(m)}" cx="${x}" cy="${y}" r="5" fill="#F46A25" stroke="#1d1410" stroke-width="2"/>`;
     });
-    svgs += `<text class="pop" style="--d:.6s" x="${P[0][0] + 8}" y="${P[0][1] + 4}" font-size="11" font-weight="700" fill="#fff">${k(pts[0])}</text>`
-      + `<text class="pop" style="--d:2.6s" x="${P[12][0]}" y="${P[12][1] - 10}" font-size="12" font-weight="800" fill="#b8460f" text-anchor="end">${k(pts[12])} by month 12</text>`
-      + `<text x="${X(0)}" y="${200 - 6}" font-size="10" fill="#bfeef0" text-anchor="middle" opacity=".9">M0</text><text x="${X(12)}" y="${200 - 6}" font-size="10" fill="#bfeef0" text-anchor="middle" opacity=".9">M12</text>`;
-    if (payM !== null && payM > 0) {   // the splash where the line breaks the surface
+    svgs += `<text class="pop" style="--d:.6s" x="${P[0][0] + 14}" y="${P[0][1] + 28}" font-size="15" font-weight="800" fill="#fff">−${peso(startTotal)} start-up</text>`
+      + `<text class="pop" style="--d:2.6s" x="${P[12][0] + 6}" y="${P[12][1] - 14}" font-size="16" font-weight="800" fill="#b8460f" text-anchor="end">+${peso(Math.round(pts[12]))} by month 12</text>`;
+    if (payM !== null && payM > 0) {   // where the line breaks the surface: a splash and a fish jumping out
       const mx = payM - 1 + (-pts[payM - 1]) / net, cx = X(mx), d = at(mx);
-      svgs += `<ellipse class="pop" style="--d:${d}" cx="${cx}" cy="${y0}" rx="16" ry="4" fill="none" stroke="#fff" stroke-width="2"/>`
-        + [[-14, -14], [-6, -20], [4, -22], [12, -16], [18, -8]].map(([dx, dy]) => `<circle class="drop" style="--d:${d};--dx:${dx}px;--dy:${dy}px" cx="${cx}" cy="${y0 - 2}" r="2.2" fill="#9fe0e6"/>`).join('')
-        + `<image class="jump" style="--d:${d}" href="img/logo.png" x="${cx - 26}" y="${y0 - 50}" width="38" height="38"/>`
-        + `<g class="pop" style="--d:calc(${d} + .5s)"><rect x="${cx + 12}" y="${y0 - 54}" width="74" height="22" rx="11" fill="#1d1410"/><text x="${cx + 49}" y="${y0 - 39}" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">Month ${payM}!</text></g>`;
+      svgs += [[-16, -16], [-6, -24], [6, -26], [16, -18]].map(([dx, dy]) => `<circle class="drop" style="--d:${d};--dx:${dx}px;--dy:${dy}px" cx="${cx}" cy="${y0 - 2}" r="3" fill="#9fe0e6"/>`).join('')
+        + `<image class="jump" style="--d:${d}" href="img/logo.png" x="${cx - 62}" y="${y0 - 66}" width="50" height="50"/>`
+        + `<g class="pop" style="--d:calc(${d} + .4s)"><rect x="${Math.max(8, cx - 140)}" y="${y0 - 106}" width="168" height="34" rx="17" fill="#1d1410"/><text x="${Math.max(8, cx - 140) + 84}" y="${y0 - 84}" font-size="15" font-weight="800" fill="#fff" text-anchor="middle">Paid back: month ${payM}</text></g>`;
     }
     svg.innerHTML = svgs;
-    pb.innerHTML = payM === null ? 'Doesn\'t pay back within 12 months at these numbers.' : `Start-up cost paid back by <b>month ${payM}</b>.`;
+    pb.innerHTML = payM === null ? 'Doesn\'t pay back within 12 months at these numbers.' : `Start-up cost paid back by <b>month ${payM}</b>.<small>Under the water we're still paying it back. Above it, it's profit.</small>`;
   }
 }
 
