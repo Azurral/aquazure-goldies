@@ -90,12 +90,10 @@ const RESIDENTS = [
   { id: 102, model: 'calico', name: 'Pixel', kind: 'Calico ranchu', inches: 3.6, say: 'Every scale a different colour. No two calicos match.' },
   { id: 103, model: 'oranda', name: 'Captain', kind: 'Oranda, red and white', inches: 5.0, say: 'First at the food, every single time.' },
   { id: 104, model: 'ryukin', name: 'Sunny', kind: 'Ryukin, red', inches: 3.9, say: 'High back, long fins, never sits still.' },
-  { id: 105, model: 'panda', name: 'Oreo', kind: 'Oranda, panda', inches: 3.8, say: 'Black and white, with a pink cap that gets brighter every month.' },
-  { id: 106, model: 'calicoOranda', name: 'Tala', kind: 'Calico oranda', inches: 4.4, say: '"Arrived healthy and eating on day one." Paolo, Cebu', review: true },
   { id: 107, model: 'redcap', name: 'Kiko', kind: 'Oranda, red cap', inches: 3.3, say: '"Packed so well, not a single torn fin." Jen, Manila', review: true },
 ];
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
-  panda: 'models/panda_oranda.glb.wasm', calicoOranda: 'models/calico_oranda.glb.wasm', redcap: 'models/redcap_oranda.glb.wasm' });
+  redcap: 'models/redcap_oranda.glb.wasm' });
 
 const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 const PR = Math.min(devicePixelRatio, 1.5);

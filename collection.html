@@ -138,7 +138,7 @@ await Promise.all(['700 60px "Bricolage Grotesque"', '400 60px "Bricolage Grotes
 /* ---------------------------------------------------------------- data */
 // One listing per real fish, and every fish has its OWN 3D model, so no fish shows up twice.
 const GLB = { ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
-  panda: 'models/panda_oranda.glb.wasm', calicoOranda: 'models/calico_oranda.glb.wasm', redcap: 'models/redcap_oranda.glb.wasm' };
+  redcap: 'models/redcap_oranda.glb.wasm' };
 const FLOORS = ['sand', 'gravel', 'bare', 'gridWhite', 'gridBlack'], BACKS = ['none', 'blue', 'gridWhite', 'none'];
 const PATTERN = {};
 // breed, type, colour, inches, gender, age (months), price, sale price, tags, sold, 3D model
@@ -146,10 +146,8 @@ const RAW = [
   ['Ranchu', 'Ranchu', 'Red White', 3.5, 'Female', 13, 1600, 1300, 'sale', false, 'ranchu'],
   ['Oranda', 'Oranda', 'Red White', 4.6, 'Female', 22, 3200, 2800, 'sale', false, 'oranda'],
   ['Ranchu', 'Ranchu', 'Calico', 3.2, 'Male', 10, 2200, 0, 'new', false, 'calico'],
-  ['Oranda', 'Oranda', 'Panda', 3.8, 'Male', 12, 2600, 0, 'new', false, 'panda'],
   ['Ryukin', 'Ryukin', 'Red', 4.1, 'Female', 24, 1800, 0, 'featured', false, 'ryukin'],
-  ['Oranda', 'Oranda', 'Calico', 4.5, 'Male', 18, 3500, 0, 'featured', false, 'calicoOranda'],
-  ['Oranda', 'Oranda', 'Red Cap', 3.4, 'Female', 9, 1900, 0, '', false, 'redcap'],
+  ['Oranda', 'Oranda', 'Red Cap', 3.4, 'Female', 9, 1900, 0, 'new', false, 'redcap'],
 ];
 const FISH = RAW.map(([breed, type, color, inches, gender, age, price, sale, tags, sold, model], i) => ({
   id: i + 1, breed, type, color, inches, gender, age, price, sale: sale || 0, tags: tags ? tags.split(',') : [], sold: !!sold,
