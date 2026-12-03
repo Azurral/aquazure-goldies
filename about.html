@@ -55,6 +55,12 @@
   .note { font-size:14px; opacity:.65; margin-top:18px; }
   @media (max-width:900px) { .intro, .story { grid-template-columns:1fr; } .stages, .numbers { grid-template-columns:repeat(2,minmax(0,1fr)); } .stage:nth-child(2) { border-right:0; } .stage:nth-child(-n+2) { border-bottom:3px solid var(--ink); } .numbers div:nth-child(2) { border-right:0; } }
   @media (max-width:760px) { .top { grid-template-columns:1fr; gap:8px; padding:10px 16px; } .nav { gap:18px; } .search { justify-self:stretch; max-width:none; } main { padding:30px 16px 60px; } }
+
+  /* skeleton placeholders while the fish load: a soft shimmer sweeping across grey shapes */
+  .skel { background:linear-gradient(100deg, var(--sk1, rgba(29,20,16,.08)) 30%, var(--sk2, rgba(255,255,255,.6)) 50%, var(--sk1, rgba(29,20,16,.08)) 70%); background-size:300% 100%; animation:skel 1.4s linear infinite; border-radius:10px; }
+  @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+  .stage canvas.skel { border-radius:0; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -88,10 +94,10 @@
       <p>The same calico ranchu at four ages, shown at true size against the same tank. Click any tank to feed that one.</p>
     </div>
     <div class="stages">
-      <div class="stage"><canvas id="s1" role="img" aria-label="A tiny fry, about one centimetre long"></canvas><div class="cap"><b>Fry</b><span>2 weeks · 1 cm · still see-through</span></div></div>
-      <div class="stage"><canvas id="s2" role="img" aria-label="A juvenile ranchu, about 4 centimetres long"></canvas><div class="cap"><b>Juvenile</b><span>3 months · 4 cm · colour coming in</span></div></div>
-      <div class="stage"><canvas id="s3" role="img" aria-label="A young adult ranchu, about 8 centimetres long"></canvas><div class="cap"><b>Young adult</b><span>1 year · 8 cm · head starts to grow</span></div></div>
-      <div class="stage"><canvas id="s4" role="img" aria-label="An adult ranchu, about 12 centimetres long"></canvas><div class="cap"><b>Adult</b><span>2 years+ · 12 cm · full head</span></div></div>
+      <div class="stage"><canvas id="s1" class="skel" role="img" aria-label="A tiny fry, about one centimetre long"></canvas><div class="cap"><b>Fry</b><span>2 weeks · 1 cm · still see-through</span></div></div>
+      <div class="stage"><canvas id="s2" class="skel" role="img" aria-label="A juvenile ranchu, about 4 centimetres long"></canvas><div class="cap"><b>Juvenile</b><span>3 months · 4 cm · colour coming in</span></div></div>
+      <div class="stage"><canvas id="s3" class="skel" role="img" aria-label="A young adult ranchu, about 8 centimetres long"></canvas><div class="cap"><b>Young adult</b><span>1 year · 8 cm · head starts to grow</span></div></div>
+      <div class="stage"><canvas id="s4" class="skel" role="img" aria-label="An adult ranchu, about 12 centimetres long"></canvas><div class="cap"><b>Adult</b><span>2 years+ · 12 cm · full head</span></div></div>
     </div>
   </section>
 
@@ -116,9 +122,10 @@
 </main>
 
 <script type="module">
-import { loadModels } from './fishkit.js?v=2';
-import { MiniTank } from './minitank.js?v=2';
+import { loadModels } from './fishkit.js?v=3';
+import { MiniTank } from './minitank.js?v=3';
 await loadModels({ calico: 'models/calico_ranchu.glb.wasm' });
+document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
 // the same fish (same id, so the same personality) at four true sizes
 [['s1', 0.4], ['s2', 1.6], ['s3', 3.2], ['s4', 4.8]].forEach(([id, inches]) =>
   new MiniTank({ canvas: document.getElementById(id), hx: 1, fish: [{ model: 'calico', id: 301, inches }] }));

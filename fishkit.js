@@ -7,8 +7,16 @@ const draco = new DRACOLoader(); draco.setDecoderPath(new URL('draco/', import.m
 const gltfLoader = new GLTFLoader(); gltfLoader.setDRACOLoader(draco);
 export const MODELS = {};
 // load each model once (e.g. { ranchu: 'models/ranchu_test.glb' }); every fish then clones it
-export async function loadModels(map) { await Promise.all(Object.entries(map).map(async ([k, url]) => {
-  const gltf = await gltfLoader.loadAsync(url);
+// onProgress({ done, total, frac }) is called as bytes arrive, so pages can show a real loading percentage
+export async function loadModels(map, onProgress) {
+  const entries = Object.entries(map), got = {}, size = {}; let done = 0;
+  const report = () => {
+    if (!onProgress) return;
+    const L = Object.values(got).reduce((a, b) => a + b, 0), T = Object.values(size).reduce((a, b) => a + b, 0);
+    onProgress({ done, total: entries.length, frac: done === entries.length ? 1 : T ? Math.min(0.99, L / T) * (Object.keys(size).length / entries.length) : 0 });
+  };
+  await Promise.all(entries.map(async ([k, url]) => {
+  const gltf = await gltfLoader.loadAsync(url, (e) => { got[k] = e.loaded; if (e.total) size[k] = e.total; report(); });
   gltf.scene.traverse((o) => {
     if (!o.isMesh) return;
     o.geometry.deleteAttribute('color');          // the body/head map from Blender is not a colour (scales are parked)
@@ -17,6 +25,7 @@ export async function loadModels(map) { await Promise.all(Object.entries(map).ma
     o.material.vertexColors = false; o.material.envMapIntensity = 0.8;
   });
   MODELS[k] = gltf.scene;
+  done++; report();
 })); }
 
 // The model is split at its texture seams, so the same point can have several normals. The outline pushes every point out

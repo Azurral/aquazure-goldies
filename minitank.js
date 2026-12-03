@@ -2,7 +2,7 @@
 // Knobs the pages can turn: cloud (dirty water), pace (cold = slow), width (tank size), food, fish list.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Fish, personality, collide } from './fishkit.js?v=2';
+import { Fish, personality, collide } from './fishkit.js?v=3';
 
 const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 const PR = Math.min(devicePixelRatio, 1.5);

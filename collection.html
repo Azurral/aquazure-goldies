@@ -22,6 +22,16 @@
   .search { justify-self:end; width:100%; max-width:360px; display:flex; background:#fff; border:3px solid var(--ink); border-radius:8px; box-shadow:3px 3px 0 var(--ink); }
   .search input { flex:1; border:0; padding:9px 12px; font:inherit; font-size:16px; background:transparent; }
   .search input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
+
+  /* skeleton placeholders while the fish load: a soft shimmer sweeping across grey shapes */
+  .skel { background:linear-gradient(100deg, var(--sk1, rgba(29,20,16,.08)) 30%, var(--sk2, rgba(255,255,255,.6)) 50%, var(--sk1, rgba(29,20,16,.08)) 70%); background-size:300% 100%; animation:skel 1.4s linear infinite; border-radius:10px; }
+  @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+  .sk-win { border:3px solid rgba(29,20,16,.15); border-radius:10px; padding:12px; display:grid; gap:9px; background:rgba(255,244,234,.6); }
+  .sk-line { height:14px; } .sk-bar { height:22px; width:55%; }
+  .sk-tank { aspect-ratio:13/5; margin-bottom:12px; border-radius:16px; position:relative; }
+  .sk-tank::after { content:''; position:absolute; left:4%; right:4%; bottom:0; height:22%; border-radius:0 0 14px 14px; background:rgba(74,44,27,.18); }
+  .sk-cube { aspect-ratio:3/4; border-radius:16px; }
   .layout { display:grid; grid-template-columns:270px minmax(0,1fr); gap:28px; padding:24px 28px 80px; align-items:start; }
   aside { position:sticky; top:84px; max-height:calc(100vh - 100px); overflow:auto; display:flex; flex-direction:column; gap:16px; padding:0 10px 10px 0; }
   .win { background:var(--cream); border:3px solid var(--ink); border-radius:10px; box-shadow:5px 5px 0 var(--ink); overflow:hidden; flex-shrink:0; }
@@ -106,7 +116,7 @@
   <div class="search"><input id="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></div>
 </header>
 <div class="layout">
-  <aside id="filters" aria-label="Filters"></aside>
+  <aside id="filters" aria-label="Filters" aria-busy="true"><div class="sk-win"><div class="skel sk-bar"></div><div class="skel sk-line"></div><div class="skel sk-line"></div></div><div class="sk-win"><div class="skel sk-bar"></div><div class="skel sk-line"></div><div class="skel sk-line"></div></div><div class="sk-win"><div class="skel sk-bar"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div></div><div class="sk-win"><div class="skel sk-bar"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div></div><div class="sk-win"><div class="skel sk-bar"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div><div class="skel sk-line"></div></div></aside>
   <main>
     <div class="bar">
       <div class="count" id="count" aria-live="polite"></div>
@@ -120,7 +130,7 @@
         <option value="gridWhite">Grid, white</option><option value="gridBlack">Grid, black</option></select></label>
       <label>Glass <select id="glassSel"><option value="clear">Clear</option><option value="lowIron">Low iron</option></select></label>
     </div>
-    <div id="results"></div>
+    <div id="results" aria-busy="true"><div class="skel sk-tank"></div><div class="skel sk-tank"></div><div class="grid"><div class="skel sk-cube"></div><div class="skel sk-cube"></div><div class="skel sk-cube"></div></div></div>
   </main>
 </div>
 <div class="tip" id="tip"></div>
@@ -132,7 +142,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
-import { loadModels, Fish, personality } from './fishkit.js?v=2';
+import { loadModels, Fish, personality } from './fishkit.js?v=3';
 await Promise.all(['700 60px "Bricolage Grotesque"', '400 60px "Bricolage Grotesque"'].map((f) => document.fonts.load(f).catch(() => {})));
 
 /* ---------------------------------------------------------------- data */
@@ -167,7 +177,9 @@ const titleOf = (f) => `${f.type.toUpperCase()} [${f.color}]`;
 const nowPrice = (f) => f.sale || f.price;
 
 /* ---------------------------------------------------------------- real fish models (shared code in fishkit.js) */
-await loadModels(GLB);
+document.getElementById('count').textContent = 'Filling the tanks…';
+await loadModels(GLB, ({ frac }) => { document.getElementById('count').textContent = `Filling the tanks… ${Math.round(frac * 100)}%`; });
+document.getElementById('filters').removeAttribute('aria-busy'); document.getElementById('results').removeAttribute('aria-busy');
 
 /* ---------------------------------------------------------------- filters (same groups as the old shop) */
 const FILTERS = [

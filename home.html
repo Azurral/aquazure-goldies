@@ -25,6 +25,18 @@
   .search input:focus-visible { outline:3px solid #1d3f9a; outline-offset:3px; border-radius:4px; }
 
   #tank { position:fixed; inset:0; width:100%; height:100%; display:block; cursor:crosshair; touch-action:none; }
+
+  /* skeleton placeholders while the fish load: a soft shimmer sweeping across grey shapes */
+  .skel { background:linear-gradient(100deg, var(--sk1, rgba(29,20,16,.08)) 30%, var(--sk2, rgba(255,255,255,.6)) 50%, var(--sk1, rgba(29,20,16,.08)) 70%); background-size:300% 100%; animation:skel 1.4s linear infinite; border-radius:10px; }
+  @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+  /* while the fish load: shimmering bars where the headline and button will be */
+  .loading { position:fixed; inset:0; z-index:4; pointer-events:none; transition:opacity .8s; --sk1:rgba(255,255,255,.10); --sk2:rgba(255,255,255,.32); }
+  .loading.gone { opacity:0; }
+  .loading .lines { position:absolute; left:clamp(16px, 4vw, 60px); top:24%; width:min(62vw, 900px); display:grid; gap:18px; }
+  .loading .l1 { height:clamp(60px, 9vw, 130px); width:78%; border-radius:18px; } .loading .l2 { height:clamp(60px, 9vw, 130px); border-radius:18px; }
+  .loading .l3 { height:20px; width:55%; margin-top:16px; } .loading .l4 { height:50px; width:150px; }
+  .loading .pct { position:absolute; left:50%; bottom:40px; transform:translateX(-50%); padding:8px 16px; border-radius:999px; background:rgba(6,38,48,.62); color:#eef9fb; font-size:15px; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 
   /* The headline itself is a sign INSIDE the water (drawn in 3D, fish pass in front of and behind it).
@@ -71,6 +83,7 @@
   </nav>
   <form class="search" action="collection.html"><input name="q" type="search" placeholder="Search breed, type or colour" aria-label="Search fish"></form>
 </header>
+<div class="loading" id="loading" aria-hidden="true"><div class="lines"><div class="skel l1"></div><div class="skel l2"></div><div class="skel l3"></div><div class="skel l4"></div></div><div class="pct" id="loadPct">Filling the tank…</div></div>
 <canvas id="tank" role="img" aria-label="Our goldfish swimming in a big aquarium. Click the water to feed them, click a fish to meet it."></canvas>
 <section class="hero" id="hero" aria-labelledby="heroTitle">
   <h1 id="heroTitle" class="sr">Where local meets quality</h1>
@@ -82,7 +95,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadModels, Fish, personality, collide } from './fishkit.js?v=2';
+import { loadModels, Fish, personality, collide } from './fishkit.js?v=3';
 
 /* The breeder's own fish. Later the reviewed fish join them, each with the buyer's review. */
 const RESIDENTS = [
@@ -93,7 +106,7 @@ const RESIDENTS = [
   { id: 107, model: 'redcap', name: 'Kiko', kind: 'Oranda, red cap', inches: 3.3, say: '"Packed so well, not a single torn fin." Jen, Manila', review: true },
 ];
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
-  redcap: 'models/redcap_oranda.glb.wasm' });
+  redcap: 'models/redcap_oranda.glb.wasm' }, ({ frac }) => { document.getElementById('loadPct').textContent = `Filling the tank… ${Math.round(frac * 100)}%`; });
 
 const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 const PR = Math.min(devicePixelRatio, 1.5);
@@ -399,6 +412,9 @@ function think(s, t, dt) {
 /* ---------------------------------------------------------------- loop */
 let clock = 0, last = performance.now();
 fitBounds(); addEventListener('resize', fitBounds);
+setTimeout(() => { const l = document.getElementById('loading'); l.classList.add('gone'); setTimeout(() => l.remove(), 900); }, 300);   // the real tank is ready: fade the skeleton out
+// a welcome feeding once everything has loaded: 1-10 pellets at a random spot (dropFood picks the count)
+setTimeout(() => dropFood(new THREE.Vector3((Math.random() * 2 - 1) * B.x * 0.7, B.top - 0.4 - Math.random() * 1.2, 0.3)), 1200);
 renderer.setAnimationLoop((now) => {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; clock += dt; const t = clock;
   cu.uT.value = t * 0.35 * MOTION; signMat.uniforms.uT.value = t * 0.35 * MOTION;

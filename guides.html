@@ -59,6 +59,12 @@
   .twocol .text + .text { border-left:3px solid var(--ink); }
   @media (max-width:900px) { .guide, .twocol { grid-template-columns:1fr; } .text { border-right:0; border-bottom:3px solid var(--ink); } .twocol .text + .text { border-left:0; } }
   @media (max-width:760px) { .top { grid-template-columns:1fr; gap:8px; padding:10px 16px; } .nav { gap:18px; } .search { justify-self:stretch; max-width:none; } main { padding:28px 16px 60px; } }
+
+  /* skeleton placeholders while the fish load: a soft shimmer sweeping across grey shapes */
+  .skel { background:linear-gradient(100deg, var(--sk1, rgba(29,20,16,.08)) 30%, var(--sk2, rgba(255,255,255,.6)) 50%, var(--sk1, rgba(29,20,16,.08)) 70%); background-size:300% 100%; animation:skel 1.4s linear infinite; border-radius:10px; }
+  @keyframes skel { from { background-position:100% 0; } to { background-position:0 0; } }
+  @media (prefers-reduced-motion: reduce) { .skel { animation:none; } }
+  .play canvas.skel { border-radius:0; }
 </style>
 <script type="importmap">
 { "imports": {
@@ -96,7 +102,7 @@
           <li>Skip one day a week. It does them good.</li></ul>
       </div>
       <div class="play">
-        <canvas id="t-feed" role="img" aria-label="A small tank with three goldfish. Click the water or use the button to feed them."></canvas>
+        <canvas id="t-feed" class="skel" role="img" aria-label="A small tank with three goldfish. Click the water or use the button to feed them."></canvas>
         <div class="controls">
           <div class="row"><button class="btn" id="feedBtn" type="button">Drop a pinch</button><button class="btn quiet" id="siphonBtn" type="button">Siphon the leftovers</button></div>
           <p class="status" id="feedStatus" aria-live="polite">Click the water or drop a pinch. Watch who gets there first.</p>
@@ -116,7 +122,7 @@
           <li>Vacuum the bottom while you're at it. That's where the leftover food and waste hide.</li></ul>
       </div>
       <div class="play">
-        <canvas id="t-water" role="img" aria-label="A tank whose water gets dirtier as more days pass without a water change."></canvas>
+        <canvas id="t-water" class="skel" role="img" aria-label="A tank whose water gets dirtier as more days pass without a water change."></canvas>
         <div class="controls">
           <label for="days">Days since last change <input id="days" type="range" min="0" max="28" value="3"><output id="daysOut" for="days">3 days</output></label>
           <div class="row"><button class="btn" id="changeBtn" type="button">Change 30% of the water</button></div>
@@ -137,7 +143,7 @@
           <li>Filter for at least 4 to 5 times the tank volume per hour.</li></ul>
       </div>
       <div class="play">
-        <canvas id="t-size" role="img" aria-label="A tank that grows as you choose more litres, holding as many goldfish as that size suits."></canvas>
+        <canvas id="t-size" class="skel" role="img" aria-label="A tank that grows as you choose more litres, holding as many goldfish as that size suits."></canvas>
         <div class="controls">
           <label for="litres">Tank size <input id="litres" type="range" min="20" max="240" step="10" value="80"><output id="litresOut" for="litres">80 L</output></label>
           <p class="status" id="sizeStatus" aria-live="polite"></p>
@@ -155,7 +161,7 @@
         <p>What hurts most is fast swings. Keep the tank away from windows and air-con, and use a heater with a thermostat on cool nights.</p>
       </div>
       <div class="play">
-        <canvas id="t-temp" role="img" aria-label="A tank whose fish slow down in cold water and get restless in hot water."></canvas>
+        <canvas id="t-temp" class="skel" role="img" aria-label="A tank whose fish slow down in cold water and get restless in hot water."></canvas>
         <div class="controls">
           <label for="temp">Water temperature <input id="temp" type="range" min="10" max="34" value="22"><output id="tempOut" for="temp">22 °C</output></label>
           <p class="status" id="tempStatus" aria-live="polite"></p>
@@ -198,10 +204,11 @@
 
 <script type="module">
 import * as THREE from 'three';
-import { loadModels } from './fishkit.js?v=2';
-import { MiniTank } from './minitank.js?v=2';
+import { loadModels } from './fishkit.js?v=3';
+import { MiniTank } from './minitank.js?v=3';
 await loadModels({ ranchu: 'models/ranchu_test.glb.wasm', calico: 'models/calico_ranchu.glb.wasm', oranda: 'models/oranda_redwhite.glb.wasm', ryukin: 'models/ryukin_test.glb.wasm',
   redcap: 'models/redcap_oranda.glb.wasm' });
+document.querySelectorAll('canvas.skel').forEach((c) => c.classList.remove('skel'));   // fish are here: drop the shimmer
 const ALL = [   // five different fish
   { model: 'oranda', id: 201, inches: 4 }, { model: 'calico', id: 202, inches: 3.4 }, { model: 'ranchu', id: 203, inches: 3 },
   { model: 'ryukin', id: 204, inches: 3.6 }, { model: 'redcap', id: 207, inches: 3.1 },
