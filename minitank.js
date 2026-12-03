@@ -7,7 +7,8 @@ import { Fish, personality } from './fishkit.js';
 const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 const PR = Math.min(devicePixelRatio, 1.5);
 const H = 1, D = 0.9;   // half height, half depth of every mini tank
-const FOOD_GEO = new THREE.IcosahedronGeometry(0.028, 1), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#b5652b', roughness: 0.7 });
+// small stick pellets (rounded rods), like real sinking goldfish food
+const FOOD_GEO = new THREE.CapsuleGeometry(0.006, 0.022, 3, 8), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#a8582a', roughness: 0.75 });
 const tanks = new Set();
 
 export class MiniTank {
@@ -68,7 +69,7 @@ export class MiniTank {
   dropFood(at) {
     for (let i = 0; i < 6; i++) {
       const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT), p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.35, Math.random() * 0.1, (Math.random() - 0.5) * 0.5));
-      m.position.copy(p); this.scene.add(m); this.food.push({ m, pos: p, ph: Math.random() * 6, sink: 0.12 + Math.random() * 0.08, landed: 0, dead: false });
+      m.position.copy(p); m.rotation.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28); this.scene.add(m); this.food.push({ m, pos: p, ph: Math.random() * 6, sink: 0.12 + Math.random() * 0.08, landed: 0, dead: false });
     }
   }
   resize() {

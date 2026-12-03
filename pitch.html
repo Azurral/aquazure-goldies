@@ -755,7 +755,8 @@ const BIG = [['oranda', 401, 4.6], ['calico', 402, 4], ['ranchu', 403, 3.6], ['r
   return { fish, P, scale, wave: P.a, vel: new THREE.Vector3(), goal: null, goalAt: 0, target: null, foodCheck: 0, glideUntil: 0, gulp: 0,
     pos: new THREE.Vector3((Math.random() * 2 - 1) * 6, (Math.random() * 2 - 1) * 2.5, -6 + Math.random() * 3) };
 });
-const FOOD_GEO = new THREE.IcosahedronGeometry(0.06, 1), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#b5652b', roughness: 0.7 });
+// small stick pellets (rounded rods), like real sinking goldfish food
+const FOOD_GEO = new THREE.CapsuleGeometry(0.013, 0.05, 3, 8), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#a8582a', roughness: 0.75 });
 const food = [];
 const B = { x: 7, y: 3.6, zb: -7, zf: 1.5 };
 let feeding = false;
@@ -883,7 +884,7 @@ let nextFeed = 0;
 function dropFoodRandom() {
   const p = new THREE.Vector3((Math.random() * 2 - 1) * B.x * 0.8, 1.5 + Math.random() * 1.8, 1.2 - Math.random() * 4.5);   // in front of or behind the sign
   for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT), q = p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .3, (Math.random() - .5) * .8));
-    m.position.copy(q); scene.add(m); food.push({ m, pos: q, sink: 0.25 + Math.random() * 0.15, ph: Math.random() * 6, born: clock, dead: false }); }
+    m.position.copy(q); m.rotation.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28); scene.add(m); food.push({ m, pos: q, sink: 0.25 + Math.random() * 0.15, ph: Math.random() * 6, born: clock, dead: false }); }
 }
 
 /* solution: a magnifying lens over the listing photo */

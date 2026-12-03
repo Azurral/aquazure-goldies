@@ -279,12 +279,13 @@ const sim = RESIDENTS.map((r) => {
 const fishGroups = sim.map((s) => s.fish.group);
 
 /* ---------------------------------------------------------------- food */
-const FOOD_GEO = new THREE.IcosahedronGeometry(0.055, 1), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#b5652b', roughness: 0.7 });
+// small stick pellets (rounded rods), like real sinking goldfish food
+const FOOD_GEO = new THREE.CapsuleGeometry(0.012, 0.045, 3, 8), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#a8582a', roughness: 0.75 });
 const food = [];
 function dropFood(at) {
   const n = 7 + Math.floor(Math.random() * 5);
   for (let i = 0; i < n && food.length < 80; i++) {
-    const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT); m.scale.setScalar(0.01);
+    const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT); m.scale.setScalar(0.01); m.rotation.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28);
     const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.7));
     m.position.copy(p); scene.add(m);
     food.push({ m, pos: p, born: clock, sink: 0.22 + Math.random() * 0.15, ph: Math.random() * 6, landed: 0, dead: false });
