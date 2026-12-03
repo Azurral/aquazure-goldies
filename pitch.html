@@ -231,7 +231,7 @@
 <section class="slide" id="s0" aria-labelledby="s0title">
   <h1 id="s0title" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Aquazure Goldies: where local meets quality.</h1>
   <div class="under" id="s0under">
-    <p class="who"><img src="img/logo.png" alt="Aquazure Goldies logo">Aquazure Goldies · Startup e-business proposal · WMADE 4</p>
+    <p class="who"><img src="img/logo.png" alt="Aquazure Goldies logo">Startup e-business proposal · WMADE 4</p>
     <p class="name">Sean Earl A. Rosalejos</p>
     <span class="feed">Click the water to feed them · press → to dive</span>
   </div>
@@ -662,17 +662,28 @@ await document.fonts.load('800 100px "Bricolage Grotesque"').catch(() => {});
 await document.fonts.load('800 100px "Poppins"').catch(() => {});
 
 /* ===================================================================================== title: the headline as a sign in the water, sand below */
-const SIGN_Z = -0.7, SIGN_LINES = ['Where local', 'meets quality.'];
+const SIGN_Z = -0.7;
+// the sign: the brand in orange caps on top, then the headline in big white caps, letters set tight
+const SIGN_LINES = [
+  { text: 'AQUAZURE GOLDIES', k: 0.56, color: '#ff8a3d', gap: 0.22 },   // brand orange, readable against the bright surface
+  { text: 'WHERE LOCAL', k: 1, color: '#ffffff', gap: 0.06 },
+  { text: 'MEETS QUALITY.', k: 1, color: '#ffffff', gap: 0 },
+];
 const signTex = (() => {
-  const W = 2048, m = document.createElement('canvas').getContext('2d');
-  m.font = '800 400px "Poppins", "Bricolage Grotesque", sans-serif';
-  const size = Math.floor(400 * (W - 80) / Math.max(...SIGN_LINES.map((l) => m.measureText(l).width)));
-  const lh = size * 1.02, Hh = Math.ceil(size * 0.95 + lh * (SIGN_LINES.length - 1) + size * 0.32);
-  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d');
-  g.font = `800 ${size}px "Poppins", "Bricolage Grotesque", sans-serif`; g.textBaseline = 'alphabetic'; g.fillStyle = '#ffffff';
-  g.shadowColor = 'rgba(0,25,35,0.55)'; g.shadowBlur = 40; g.shadowOffsetY = 10;        // soft halo keeps white readable over bright fish
-  SIGN_LINES.forEach((l, i) => g.fillText(l, 30, size * 0.95 + i * lh));
-  g.shadowColor = 'transparent'; SIGN_LINES.forEach((l, i) => g.fillText(l, 30, size * 0.95 + i * lh));
+  const W = 2048, FONT = (px) => `800 ${px}px "Poppins", "Bricolage Grotesque", sans-serif`, track = (px) => `${-px * 0.045}px`;
+  const m = document.createElement('canvas').getContext('2d');
+  const widthAt = (l, px) => { m.font = FONT(px); if ('letterSpacing' in m) m.letterSpacing = track(px); return m.measureText(l.text).width; };
+  const size = Math.floor(400 * (W - 80) / Math.max(...SIGN_LINES.map((l) => widthAt(l, 400 * l.k) / l.k)));
+  // stack the lines: each baseline sits one cap-height (about 0.74 of the size) below the previous line plus its gap
+  let y = 20; const base = SIGN_LINES.map((l) => { y += size * l.k * 0.76; const at = y; y += size * l.k * (0.1 + l.gap); return at; });
+  const Hh = Math.ceil(y + size * 0.12);
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const g = c.getContext('2d'); g.textBaseline = 'alphabetic';
+  const draw = (shadow) => SIGN_LINES.forEach((l, i) => {
+    const px = size * l.k; g.font = FONT(px); if ('letterSpacing' in g) g.letterSpacing = track(px);
+    g.shadowColor = shadow ? 'rgba(0,25,35,0.55)' : 'transparent'; g.shadowBlur = shadow ? 40 * l.k : 0; g.shadowOffsetY = shadow ? 10 * l.k : 0;
+    g.fillStyle = l.color; g.fillText(l.text, 30, base[i]);
+  });
+  draw(true); draw(false);   // soft halo first so white stays readable over bright fish
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.userData = { aspect: W / Hh }; return t;
 })();
 const signMat = new THREE.ShaderMaterial({
@@ -682,14 +693,14 @@ const signMat = new THREE.ShaderMaterial({
   // straight letters (no wobble); only a soft band of light slides across them
   fragmentShader: `uniform sampler2D map; uniform float uT; uniform float uFade; varying vec2 vUv; ${CAUSTIC}
     void main(){ vec4 c = texture2D(map, vUv); float k = caustic(mod(vUv * vec2(10.0, 4.6), 6.2831) - 250.0, uT * 1.2);
-      gl_FragColor = vec4(c.rgb * vec3(1.0, 0.985, 0.96) * (0.93 + k * 0.3), c.a * uFade);
+      gl_FragColor = vec4(c.rgb * (0.94 + k * 0.28), c.a * uFade);
       #include <colorspace_fragment>
     }` });
 const sign = new THREE.Mesh(new THREE.PlaneGeometry(1, 1 / signTex.userData.aspect), signMat); sign.renderOrder = 3; scene.add(sign);
 function placeSign() {   // about 60% of the screen wide, upper left; the small text block sits right under it
   camera.updateMatrixWorld();   // projection below needs the camera's real position even before the first frame
   const d = camera.position.z - SIGN_Z, halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * d, halfW = halfH * camera.aspect;
-  const w = halfW * (camera.aspect < 1 ? 1.8 : 1.25), left = -halfW * 0.88, h = w / signTex.userData.aspect, top = halfH * 0.72;
+  const w = halfW * (camera.aspect < 1 ? 1.8 : 1.3), left = -halfW * 0.88, h = w / signTex.userData.aspect, top = halfH * 0.8;
   sign.scale.set(w, w, 1); sign.position.set(left + w / 2, top - h / 2, SIGN_Z); sign.updateMatrixWorld();
   const bl = new THREE.Vector3(left, top - h, SIGN_Z).project(camera), el = document.getElementById('s0under');
   el.style.left = `${Math.max(16, ((bl.x + 1) / 2) * innerWidth + 8)}px`; el.style.top = `${((1 - bl.y) / 2) * innerHeight + 10}px`;
