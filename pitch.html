@@ -246,7 +246,7 @@
   <div class="under" id="s0under">
     <p class="who"><img src="img/logo.png" alt="Aquazure Goldies logo">Startup e-business proposal · WMADE 4</p>
     <p class="name">Sean Earl A. Rosalejos</p>
-    <span class="feed">Feeding time every few seconds · press → to dive</span>
+    <span class="feed">Feeding time now and then · press → to dive</span>
   </div>
 </section>
 
@@ -466,7 +466,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { loadModels, Fish, personality } from './fishkit.js';
+import { loadModels, Fish, personality, collide } from './fishkit.js?v=2';
 
 /* =====================================================================================
    YOUR NUMBERS. Put your real prices and costs here (null = not given yet, shows as a dashed orange box).
@@ -506,7 +506,7 @@ const SLIDES = [
   { name: 'Development plan', t: 35, notes: `Planning, the website mockups and the 3D showcase are done; you've just seen them.\n\nNext is building the real site, then payments, shipping and DTI/BIR registration, then a soft launch to local hobbyists before going wider.` },
   { name: 'Cost & benefit', t: 50, notes: `Start-up costs are small because I already have the tanks and the PC.\n\nRunning costs are mostly hosting, electricity, food and packing.\n\n(Point at the chart.) Start-up costs about 20,700 pesos, and running costs about 2,700 a month. We earn back the start-up cost by month 5.\n\nThe benefits: buyers get no surprises, we get fewer disputes, and local breeders reach the whole country.` },
   { name: 'Feasibility', t: 40, notes: `Is it feasible? Technically, the website you saw already runs. Financially, fixed costs are low and we own the stock. And the market is growing, and buyers want proof before paying, which real listings and a DOA guarantee give them.\n\n(Tap the growth steps.) To grow: more tanks, a breeder marketplace, supplies, a mobile app, and shipping nationwide.` },
-  { name: 'Q&A', t: 20, notes: `Thank you!\n\nI'm happy to take questions. (The fish get fed every few seconds while you talk.)` },
+  { name: 'Q&A', t: 20, notes: `Thank you!\n\nI'm happy to take questions. (Every 30 seconds to a minute the fish get a few pellets while you talk.)` },
 ];
 
 /* research bubbles: one strong number each, click for the full citation */
@@ -796,6 +796,7 @@ function stepBig(t, dt) {
     s.wave += dt * P.beat * 6.283 * (0.45 + effort * 0.55) * MOTION; s.fish.update(s.wave, 0.045 * P.wiggle * effort);
     s.gulp = Math.max(0, s.gulp - dt * 4); g.scale.setScalar(s.scale * (1 + Math.sin(s.gulp * Math.PI) * 0.06));
   }
+  collide(BIG, food, SAND_Y + 0.1);   // solid fish: they ram each other for the food
   for (const f of food) { if (!f.dead) { if (f.pos.y > SAND_Y + 0.12) f.pos.y -= f.sink * dt * MOTION; f.pos.x += Math.sin(t * 2 + f.ph) * 0.003; if (t - f.born > 14) f.dead = true; } f.m.position.copy(f.pos); }
   for (let i = food.length - 1; i >= 0; i--) if (food[i].dead) { scene.remove(food[i].m); food.splice(i, 1); }
 }
@@ -868,7 +869,7 @@ device.querySelectorAll('[data-src]').forEach((b) => b.addEventListener('click',
 }));
 function onEnter(i) {
   v2.on = i === 6; feeding = i === 0 || i === 11;
-  if (i === 0 || i === 11) { signTex = SIGNS[i]; signMat.uniforms.map.value = signTex; placeSign(); nextFeed = clock + 2; }
+  if (i === 0 || i === 11) { signTex = SIGNS[i]; signMat.uniforms.map.value = signTex; placeSign(); nextFeed = clock + 30 + Math.random() * 30; }   // first feeding 30 s to 1 min after the slide opens
   if (i === 6) playJourney();
   if (i === 5) { if (frame.src.endsWith('about:blank')) frame.src = frameSrc; setTimeout(fitFrame, 50); setTimeout(fitFrame, 900); }
   if (i === 8) { const done = PLAN.filter((p) => p.done).length; setTimeout(() => document.getElementById('timeline').style.setProperty('--done', `${(done / PLAN.length) * 100 - 100 / PLAN.length / 2}%`), 400); }
@@ -879,11 +880,12 @@ function onLeave(i) {
   if (i === 8) document.getElementById('timeline').style.setProperty('--done', '0%');
 }
 
-/* feeding time: on the first and last slides a pinch of food drops at a random spot every 10-15 seconds */
+/* feeding time: on the first and last slides 1-10 pellets drop at a random spot every 30 s to 1 min */
 let nextFeed = 0;
 function dropFoodRandom() {
   const p = new THREE.Vector3((Math.random() * 2 - 1) * B.x * 0.8, 1.5 + Math.random() * 1.8, 1.2 - Math.random() * 4.5);   // in front of or behind the sign
-  for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT), q = p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .3, (Math.random() - .5) * .8));
+  const count = 1 + Math.floor(Math.random() * 10);   // 1 to 10 pellets, at random
+  for (let k = 0; k < count; k++) { const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT), q = p.clone().add(new THREE.Vector3((Math.random() - .5) * .8, (Math.random() - .5) * .3, (Math.random() - .5) * .8));
     m.position.copy(q); m.rotation.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28); scene.add(m); food.push({ m, pos: q, sink: 0.25 + Math.random() * 0.15, ph: Math.random() * 6, born: clock, dead: false }); }
 }
 
@@ -986,7 +988,7 @@ renderer.setAnimationLoop((now) => {
   const onTitle = cur === 0 || cur === 11, onSand = onTitle;
   signMat.uniforms.uFade.value += ((onTitle ? 1 : 0) - signMat.uniforms.uFade.value) * Math.min(1, dt * 3); sign.visible = signMat.uniforms.uFade.value > 0.01;
   sandShow += ((onSand ? 1 : 0) - sandShow) * Math.min(1, dt * 1.5); sand.position.y = SAND_Y - (1 - sandShow) * 6; sand.visible = sandShow > 0.02;
-  if (feeding && t > nextFeed) { dropFoodRandom(); nextFeed = t + 10 + Math.random() * 5; }
+  if (feeding && t > nextFeed) { dropFoodRandom(); nextFeed = t + 30 + Math.random() * 30; }   // next feeding in 30 s to 1 min
   stepBig(t, dt);
   renderer.render(scene, camera);
   v2.frame();

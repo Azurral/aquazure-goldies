@@ -2,7 +2,7 @@
 // Knobs the pages can turn: cloud (dirty water), pace (cold = slow), width (tank size), food, fish list.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Fish, personality } from './fishkit.js';
+import { Fish, personality, collide } from './fishkit.js?v=2';
 
 const MOTION = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0.3 : 1;
 const PR = Math.min(devicePixelRatio, 1.5);
@@ -135,6 +135,7 @@ export class MiniTank {
       s.fish.update(s.wave, 0.045 * P.wiggle * effort);
       s.gulp = Math.max(0, s.gulp - dt * 4); g.scale.setScalar(s.scale * (1 + Math.sin(s.gulp * Math.PI) * 0.06));
     }
+    collide(this.sim, this.food, this.floor + 0.02);   // solid fish: they ram each other for the food
     this.renderer.render(this.scene, this.cam);
   }
 }

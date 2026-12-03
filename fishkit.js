@@ -111,3 +111,41 @@ export class Fish {
   dispose() { this.mats.forEach((m) => m.dispose()); }
 }
 
+
+// ---------------------------------------------------------------- solid fish (hitboxes)
+// Each fish is two spheres along its body (front and back), so it can't pass through another fish.
+// When two collide, the FASTER one (the one ramming in for food) shoves the slower one aside and knocks it back a little.
+// Pellets are light: a fish's body nudges them away, so food is never hidden inside a fish.
+// list: [{ pos, vel, scale, fish }]   food: [{ pos, dead }]   floorY: the lowest a pellet may be pushed
+const _f = new THREE.Vector3();
+function hitSpheres(s) {
+  _f.set(1, 0, 0).applyQuaternion(s.fish.group.quaternion);
+  const off = 0.17 * s.scale, r = 0.27 * s.scale;
+  return [{ c: s.pos.clone().addScaledVector(_f, off), r }, { c: s.pos.clone().addScaledVector(_f, -off), r }];
+}
+export function collide(list, food = [], floorY = -1e9) {
+  const hs = list.map(hitSpheres);
+  for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    const a = list[i], b = list[j];
+    for (const sa of hs[i]) for (const sb of hs[j]) {
+      const n = sa.c.clone().sub(sb.c), d = n.length(), min = sa.r + sb.r;
+      if (d >= min) continue;
+      if (d < 1e-4) n.set(0, 1, 0); else n.divideScalar(d);
+      const push = min - d, va = a.vel.length() + 0.05, vb = b.vel.length() + 0.05;
+      const ka = vb / (va + vb), kb = va / (va + vb);      // the slower fish gets moved more
+      a.pos.addScaledVector(n, push * ka); b.pos.addScaledVector(n, -push * kb);
+      a.vel.addScaledVector(n, push * ka * 6); b.vel.addScaledVector(n, -push * kb * 6);   // a little knock-back
+      sa.c.addScaledVector(n, push * ka); sb.c.addScaledVector(n, -push * kb);
+    }
+  }
+  for (const f of food) {
+    if (f.dead) continue;
+    for (const h of hs) for (const sp of h) {
+      const n = f.pos.clone().sub(sp.c), d = n.length(), min = sp.r + 0.02;
+      if (d >= min) continue;
+      if (d < 1e-4) n.set(0, 1, 0); else n.divideScalar(d);
+      f.pos.addScaledVector(n, min - d); if (f.pos.y < floorY) f.pos.y = floorY;
+    }
+  }
+  for (const s of list) s.fish.group.position.copy(s.pos);
+}

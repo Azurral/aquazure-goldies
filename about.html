@@ -116,8 +116,8 @@
 </main>
 
 <script type="module">
-import { loadModels } from './fishkit.js';
-import { MiniTank } from './minitank.js';
+import { loadModels } from './fishkit.js?v=2';
+import { MiniTank } from './minitank.js?v=2';
 await loadModels({ calico: 'models/calico_ranchu.glb.wasm' });
 // the same fish (same id, so the same personality) at four true sizes
 [['s1', 0.4], ['s2', 1.6], ['s3', 3.2], ['s4', 4.8]].forEach(([id, inches]) =>

@@ -82,7 +82,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { loadModels, Fish, personality } from './fishkit.js';
+import { loadModels, Fish, personality, collide } from './fishkit.js?v=2';
 
 /* The breeder's own fish. Later the reviewed fish join them, each with the buyer's review. */
 const RESIDENTS = [
@@ -283,7 +283,7 @@ const fishGroups = sim.map((s) => s.fish.group);
 const FOOD_GEO = new THREE.CapsuleGeometry(0.012, 0.045, 3, 8), FOOD_MAT = new THREE.MeshStandardMaterial({ color: '#a8582a', roughness: 0.75 });
 const food = [];
 function dropFood(at) {
-  const n = 7 + Math.floor(Math.random() * 5);
+  const n = 1 + Math.floor(Math.random() * 10);   // 1 to 10 pellets per click
   for (let i = 0; i < n && food.length < 80; i++) {
     const m = new THREE.Mesh(FOOD_GEO, FOOD_MAT); m.scale.setScalar(0.01); m.rotation.set(Math.random() * 6.28, Math.random() * 6.28, Math.random() * 6.28);
     const p = at.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.7, (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.7));
@@ -417,6 +417,7 @@ renderer.setAnimationLoop((now) => {
   }
   for (let i = food.length - 1; i >= 0; i--) if (food[i].dead) { scene.remove(food[i].m); food.splice(i, 1); }
   for (const s of sim) think(s, t, dt);
+  collide(sim, food, B.floor + 0.05);   // solid fish: they ram each other for the food
   placeBubble();
   renderer.render(scene, camera);
 });
